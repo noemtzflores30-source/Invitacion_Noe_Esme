@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Block all API admin routes without token
-  if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth/login') && !pathname.startsWith('/api/invitations') && !pathname.startsWith('/api/config')) {
+  if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth/login') && !pathname.startsWith('/api/invitations') && !pathname.startsWith('/api/config') && !pathname.startsWith('/api/cron')) {
     const token = request.cookies.get('admin_token')?.value
     if (!token) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 })

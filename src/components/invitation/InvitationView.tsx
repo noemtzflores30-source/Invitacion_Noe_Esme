@@ -254,18 +254,6 @@ function Portada({ eventDate, config }: { eventDate: string; config: Config | nu
           <span className="font-label" style={{ fontFamily: TIMES, fontSize: 'clamp(15px,4.4vw,19px)', whiteSpace: 'nowrap' }}>{formatShortDate(eventDate)}</span>
           <span style={{ width: 'clamp(28px,8vw,46px)', height: 1, background: c.goldSoft, flex: 'none' }} />
         </div>
-
-        {config?.venueName && (
-          <p style={{ margin: '18px 0 0', fontSize: 19, fontStyle: 'italic', color: c.muted, fontWeight: 300 }}>
-            {config.venueName}{config.venueAddress ? ` · ${config.venueAddress}` : ''}
-          </p>
-        )}
-
-        {(config?.receptionTime || config?.ceremonyTime) && (
-          <p className="font-label" style={{ margin: '10px 0 0', fontSize: 11, color: '#a89683' }}>
-            Recepción {config?.receptionTime} h · Ceremonia {config?.ceremonyTime} h
-          </p>
-        )}
       </div>
 
       <div style={{ position: 'absolute', bottom: 23, left: '50%', transform: 'translateX(-50%)' }}>
