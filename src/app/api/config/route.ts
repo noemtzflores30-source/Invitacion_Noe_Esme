@@ -8,13 +8,14 @@ export async function GET() {
     ...config,
     itinerary: JSON.parse(config.itinerary),
     galleryImages: JSON.parse(config.galleryImages),
+    galleryImagesV2: JSON.parse(config.galleryImagesV2),
     prohibitedColors: JSON.parse(config.prohibitedColors),
   })
 }
 
 export async function PUT(request: NextRequest) {
   const body = await request.json()
-  const { itinerary, galleryImages, prohibitedColors, ...rest } = body
+  const { itinerary, galleryImages, galleryImagesV2, prohibitedColors, ...rest } = body
 
   const updated = await prisma.eventConfig.upsert({
     where: { id: 'main' },
@@ -22,6 +23,7 @@ export async function PUT(request: NextRequest) {
       ...rest,
       itinerary: itinerary ? JSON.stringify(itinerary) : undefined,
       galleryImages: galleryImages ? JSON.stringify(galleryImages) : undefined,
+      galleryImagesV2: galleryImagesV2 ? JSON.stringify(galleryImagesV2) : undefined,
       prohibitedColors: prohibitedColors ? JSON.stringify(prohibitedColors) : undefined,
     },
     create: {
@@ -29,6 +31,7 @@ export async function PUT(request: NextRequest) {
       ...rest,
       itinerary: itinerary ? JSON.stringify(itinerary) : '[]',
       galleryImages: galleryImages ? JSON.stringify(galleryImages) : '[]',
+      galleryImagesV2: galleryImagesV2 ? JSON.stringify(galleryImagesV2) : '[]',
       prohibitedColors: prohibitedColors ? JSON.stringify(prohibitedColors) : '[]',
     },
   })
@@ -37,6 +40,7 @@ export async function PUT(request: NextRequest) {
     ...updated,
     itinerary: JSON.parse(updated.itinerary),
     galleryImages: JSON.parse(updated.galleryImages),
+    galleryImagesV2: JSON.parse(updated.galleryImagesV2),
     prohibitedColors: JSON.parse(updated.prohibitedColors),
   })
 }

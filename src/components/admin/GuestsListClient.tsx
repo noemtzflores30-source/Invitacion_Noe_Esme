@@ -161,6 +161,14 @@ export default function GuestsListClient({ invitations }: { invitations: Invitat
                           >
                             Invitación ↗
                           </Link>
+                          <Link
+                            href={`/invite/${inv.id}/v2`}
+                            target="_blank"
+                            className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                            style={{ background: 'var(--sage-light)', color: 'var(--brown-dark)' }}
+                          >
+                            Vista alterna ↗
+                          </Link>
                         </div>
                       </td>
                     </tr>

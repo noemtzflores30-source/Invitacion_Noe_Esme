@@ -1,0 +1,50 @@
+import { prisma } from '@/lib/prisma'
+import InvitationViewV2 from '@/components/invitation/v2/InvitationViewV2'
+
+// Always fetch fresh data — this page reads live DB state, must never be
+// statically prerendered at build time (would freeze admin edits / RSVPs).
+export const dynamic = 'force-dynamic'
+
+export default async function GenericInvitePageV2() {
+  const config = await prisma.eventConfig.findUnique({ where: { id: 'main' } })
+  const configData = config ? {
+    eventDate: config.eventDate,
+    venueName: config.venueName,
+    venueAddress: config.venueAddress,
+    venueMapUrl: config.venueMapUrl,
+    venueLat: config.venueLat,
+    venueLng: config.venueLng,
+    ceremonyTime: config.ceremonyTime,
+    receptionTime: config.receptionTime,
+    itinerary: JSON.parse(config.itinerary) as { time: string; event: string; note?: string; imageUrl?: string }[],
+    coverImageUrl: config.coverImageUrl,
+    galleryImages: JSON.parse(config.galleryImages) as string[],
+    venuePhotoUrl: config.venuePhotoUrl,
+    galleryImagesV2: JSON.parse(config.galleryImagesV2) as string[],
+    dressCode: config.dressCode,
+    dressCodeDetail: config.dressCodeDetail,
+    prohibitedColors: JSON.parse(config.prohibitedColors) as { name: string; hex: string }[],
+    deadline: null,
+    blessingText: config.blessingText,
+    brideFatherName: config.brideFatherName,
+    brideMotherName: config.brideMotherName,
+    groomFatherName: config.groomFatherName,
+    groomMotherName: config.groomMotherName,
+    giftMessage: config.giftMessage,
+    deadlineInvalidationMessage: config.deadlineInvalidationMessage,
+    godparentsText: config.godparentsText,
+    formalInviteText: config.formalInviteText,
+    adultsOnlyText: config.adultsOnlyText,
+    giftTableUrl: config.giftTableUrl,
+    bankAccountInfo: config.bankAccountInfo,
+    sharedAlbumUrl: config.sharedAlbumUrl,
+    countdownQuoteText: config.countdownQuoteText,
+  } : null
+
+  return (
+    <InvitationViewV2
+      invitation={null}
+      config={configData}
+    />
+  )
+}

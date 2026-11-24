@@ -7,6 +7,7 @@ interface ItineraryItem {
   time: string
   event: string
   note?: string
+  imageUrl?: string
 }
 
 interface ProhibitedColor {
@@ -28,6 +29,8 @@ interface Config {
   secondaryDeadline?: string | null
   coverImageUrl: string
   galleryImages: string[]
+  venuePhotoUrl: string
+  galleryImagesV2: string[]
   dressCode: string
   additionalInfo: string
   blessingText: string
@@ -42,6 +45,13 @@ interface Config {
   noticeTitle: string
   noticeText: string
   deadlineInvalidationMessage: string
+  godparentsText: string
+  formalInviteText: string
+  adultsOnlyText: string
+  giftTableUrl: string
+  bankAccountInfo: string
+  sharedAlbumUrl: string
+  countdownQuoteText: string
 }
 
 export default function SettingsClient({ initialConfig }: { initialConfig: Config | null }) {
@@ -59,6 +69,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
     secondaryDeadline: '',
     coverImageUrl: '',
     galleryImages: [],
+    venuePhotoUrl: '',
+    galleryImagesV2: [],
     dressCode: 'Formal',
     additionalInfo: '',
     blessingText: '',
@@ -73,11 +85,19 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
     noticeTitle: '',
     noticeText: '',
     deadlineInvalidationMessage: '',
+    godparentsText: '',
+    formalInviteText: '',
+    adultsOnlyText: '',
+    giftTableUrl: '',
+    bankAccountInfo: '',
+    sharedAlbumUrl: '',
+    countdownQuoteText: '',
   })
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
   const [newGalleryUrl, setNewGalleryUrl] = useState('')
+  const [newGalleryUrlV2, setNewGalleryUrlV2] = useState('')
 
   function updateField<K extends keyof Config>(key: K, value: Config[K]) {
     setConfig(prev => ({ ...prev, [key]: value }))
@@ -106,6 +126,16 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
 
   function removeGalleryImage(i: number) {
     setConfig(prev => ({ ...prev, galleryImages: prev.galleryImages.filter((_, idx) => idx !== i) }))
+  }
+
+  function addGalleryImageV2() {
+    if (!newGalleryUrlV2.trim()) return
+    setConfig(prev => ({ ...prev, galleryImagesV2: [...prev.galleryImagesV2, newGalleryUrlV2.trim()] }))
+    setNewGalleryUrlV2('')
+  }
+
+  function removeGalleryImageV2(i: number) {
+    setConfig(prev => ({ ...prev, galleryImagesV2: prev.galleryImagesV2.filter((_, idx) => idx !== i) }))
   }
 
   function updateProhibitedColor(i: number, field: keyof ProhibitedColor, value: string) {
@@ -298,40 +328,64 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
           <p className="text-sm text-center py-4" style={{ color: 'var(--brown-mid)' }}>Sin itinerario</p>
         )}
         {config.itinerary.map((item, i) => (
-          <div key={i} className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-center p-3 sm:p-0 rounded-lg sm:rounded-none" style={{ background: 'var(--cream)' }}>
-            <div className="flex gap-2 sm:contents">
+          <div key={i} className="p-3 sm:p-3 rounded-lg space-y-3" style={{ background: 'var(--cream)' }}>
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-center">
+              <div className="flex gap-2 sm:contents">
+                <input
+                  type="time"
+                  value={item.time}
+                  onChange={e => updateItinerary(i, 'time', e.target.value)}
+                  className="w-28 px-3 py-2 rounded-lg text-sm outline-none shrink-0"
+                  style={inputStyle}
+                />
+                <button
+                  onClick={() => removeItineraryItem(i)}
+                  className="sm:hidden ml-auto w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-sm hover:opacity-70 transition-opacity"
+                  style={{ color: '#dc2626' }}
+                >
+                  ✕
+                </button>
+              </div>
               <input
-                type="time"
-                value={item.time}
-                onChange={e => updateItinerary(i, 'time', e.target.value)}
-                className="w-28 px-3 py-2 rounded-lg text-sm outline-none shrink-0"
+                type="text"
+                value={item.event}
+                onChange={e => updateItinerary(i, 'event', e.target.value)}
+                placeholder="Descripción del evento"
+                className="flex-1 px-4 py-2 rounded-lg text-sm outline-none"
                 style={inputStyle}
               />
-              <button
-                onClick={() => removeItineraryItem(i)}
-                className="sm:hidden ml-auto w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-sm hover:opacity-70 transition-opacity"
-                style={{ color: '#dc2626' }}
-              >
-                ✕
-              </button>
+              <input
+                type="text"
+                value={item.note || ''}
+                onChange={e => updateItinerary(i, 'note', e.target.value)}
+                placeholder="Nota (opcional)"
+                className="flex-1 px-4 py-2 rounded-lg text-sm outline-none"
+                style={inputStyle}
+              />
+              <button onClick={() => removeItineraryItem(i)} className="hidden sm:block text-sm hover:opacity-70 transition-opacity shrink-0" style={{ color: '#dc2626' }}>✕</button>
             </div>
-            <input
-              type="text"
-              value={item.event}
-              onChange={e => updateItinerary(i, 'event', e.target.value)}
-              placeholder="Descripción del evento"
-              className="flex-1 px-4 py-2 rounded-lg text-sm outline-none"
-              style={inputStyle}
-            />
-            <input
-              type="text"
-              value={item.note || ''}
-              onChange={e => updateItinerary(i, 'note', e.target.value)}
-              placeholder="Nota (opcional)"
-              className="flex-1 px-4 py-2 rounded-lg text-sm outline-none"
-              style={inputStyle}
-            />
-            <button onClick={() => removeItineraryItem(i)} className="hidden sm:block text-sm hover:opacity-70 transition-opacity shrink-0" style={{ color: '#dc2626' }}>✕</button>
+            <div className="flex flex-wrap items-center gap-3 pl-1">
+              <ImageUploader
+                label="Imagen de referencia"
+                transform="f_auto,q_auto,w_300,c_limit"
+                onUploaded={url => updateItinerary(i, 'imageUrl', url)}
+              />
+              {item.imageUrl && (
+                <div className="relative inline-block">
+                  <img src={item.imageUrl} alt="" className="w-12 h-12 rounded-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+                  <button
+                    onClick={() => updateItinerary(i, 'imageUrl', '')}
+                    className="absolute -top-1 -right-1 w-5 h-5 rounded-full text-xs"
+                    style={{ background: '#dc2626', color: 'white' }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+              <span className="text-xs" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+                Opcional — en la vista alterna reemplaza el ícono automático de esta actividad
+              </span>
+            </div>
           </div>
         ))}
       </section>
@@ -339,14 +393,6 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
       {/* Cover image */}
       <section className="bg-white rounded-2xl p-6 space-y-5" style={{ border: '1px solid var(--border)' }}>
         <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Imágenes</h2>
-        <div>
-          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Imagen de portada (URL)</label>
-          <input type="url" value={config.coverImageUrl} onChange={e => updateField('coverImageUrl', e.target.value)} className={inputClass} style={inputStyle} placeholder="https://..." />
-          {config.coverImageUrl && (
-            <img src={config.coverImageUrl} alt="Portada" className="mt-2 rounded-lg h-32 object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
-          )}
-        </div>
-
         <div>
           <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Galería de imágenes</label>
           <div className="mb-3">
@@ -438,7 +484,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
 
       {/* Gift table */}
       <section className="bg-white rounded-2xl p-6 space-y-5" style={{ border: '1px solid var(--border)' }}>
-        <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Mesa de regalos</h2>
+        <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Sugerencia de Regalos</h2>
         <div>
           <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Mensaje (déjalo vacío para ocultar la sección)</label>
           <textarea value={config.giftMessage} onChange={e => updateField('giftMessage', e.target.value)} rows={3} className={inputClass + ' resize-none'} style={inputStyle} placeholder="Si deseas contribuir de alguna manera..." />
@@ -455,6 +501,137 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
         <div>
           <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Texto</label>
           <textarea value={config.noticeText} onChange={e => updateField('noticeText', e.target.value)} rows={3} className={inputClass + ' resize-none'} style={inputStyle} placeholder="Con el fin de preservar este hermoso espacio..." />
+        </div>
+      </section>
+
+      {/* Vista alterna (v2) */}
+      <section className="bg-white rounded-2xl p-6 space-y-5" style={{ border: '1px solid var(--border)' }}>
+        <div>
+          <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Vista alterna de la invitación</h2>
+          <p className="text-xs mt-1" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+            Campos exclusivos del segundo diseño de invitación (botón &quot;Vista alterna&quot; en cada invitado). Déjalos vacíos para ocultar esa sección en esa vista.
+          </p>
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Imagen principal (portada)</label>
+          <div className="mb-3">
+            <ImageUploader
+              label="Subir imagen de portada"
+              transform="f_auto,q_auto,w_1600,c_limit"
+              onUploaded={url => updateField('coverImageUrl', url)}
+            />
+          </div>
+          <input type="url" value={config.coverImageUrl} onChange={e => updateField('coverImageUrl', e.target.value)} className={inputClass} style={inputStyle} placeholder="o pega una URL directamente..." />
+          {config.coverImageUrl && (
+            <div className="relative inline-block mt-2">
+              <img src={config.coverImageUrl} alt="Portada" className="rounded-lg h-32 object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+              <button
+                onClick={() => updateField('coverImageUrl', '')}
+                className="absolute top-1 right-1 w-6 h-6 rounded-full text-xs"
+                style={{ background: '#dc2626', color: 'white' }}
+              >
+                ✕
+              </button>
+            </div>
+          )}
+          <p className="text-xs mt-1.5" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+            Si se deja vacía, la vista alterna usa la primera foto de la galería como portada.
+          </p>
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Imagen de fondo — Lugar del evento</label>
+          <div className="mb-3">
+            <ImageUploader
+              label="Subir imagen de fondo"
+              transform="f_auto,q_auto,w_1600,c_limit"
+              onUploaded={url => updateField('venuePhotoUrl', url)}
+            />
+          </div>
+          <input type="url" value={config.venuePhotoUrl} onChange={e => updateField('venuePhotoUrl', e.target.value)} className={inputClass} style={inputStyle} placeholder="o pega una URL directamente..." />
+          {config.venuePhotoUrl && (
+            <div className="relative inline-block mt-2">
+              <img src={config.venuePhotoUrl} alt="Lugar del evento" className="rounded-lg h-32 object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+              <button
+                onClick={() => updateField('venuePhotoUrl', '')}
+                className="absolute top-1 right-1 w-6 h-6 rounded-full text-xs"
+                style={{ background: '#dc2626', color: 'white' }}
+              >
+                ✕
+              </button>
+            </div>
+          )}
+          <p className="text-xs mt-1.5" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+            Se usa como fondo de la tarjeta &quot;Lugar del evento&quot;. Si se deja vacía, se usa la 2ª foto de la galería general.
+          </p>
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Galería (vista alterna)</label>
+          <div className="mb-3">
+            <ImageUploader
+              label="Subir foto a la galería"
+              transform="f_auto,q_auto,w_1200,c_limit"
+              onUploaded={url => setConfig(prev => ({ ...prev, galleryImagesV2: [...prev.galleryImagesV2, url] }))}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2 mb-3">
+            <input
+              type="url"
+              value={newGalleryUrlV2}
+              onChange={e => setNewGalleryUrlV2(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && addGalleryImageV2()}
+              placeholder="o pega una URL directamente..."
+              className="flex-1 min-w-[160px] px-4 py-2 rounded-lg text-sm outline-none"
+              style={inputStyle}
+            />
+            <button onClick={addGalleryImageV2} className="px-4 py-2 rounded-lg text-sm font-medium text-white hover:opacity-90 transition-all shrink-0" style={{ background: 'var(--gold-dark)' }}>
+              Agregar
+            </button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {config.galleryImagesV2.map((url, i) => (
+              <div key={i} className="relative group">
+                <img src={url} alt="" className="w-full h-20 object-cover rounded-lg" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+                <button
+                  onClick={() => removeGalleryImageV2(i)}
+                  className="absolute top-1 right-1 w-6 h-6 rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                  style={{ background: '#dc2626', color: 'white' }}
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs mt-1.5" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+            Agrega tantas fotos como quieras — aparecen en una sección de galería propia de la vista alterna. Déjala vacía para ocultar esa sección.
+          </p>
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Frase romántica (debajo del contador)</label>
+          <textarea value={config.countdownQuoteText} onChange={e => updateField('countdownQuoteText', e.target.value)} rows={2} className={inputClass + ' resize-none'} style={inputStyle} placeholder="Queremos que nuestro amor sea la historia que escribamos todos los días de nuestra vida." />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Padrinos (opcional)</label>
+          <input type="text" value={config.godparentsText} onChange={e => updateField('godparentsText', e.target.value)} className={inputClass} style={inputStyle} placeholder="Rodrigo Pérez y Ana Gómez" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Texto de invitación formal</label>
+          <textarea value={config.formalInviteText} onChange={e => updateField('formalInviteText', e.target.value)} rows={3} className={inputClass + ' resize-none'} style={inputStyle} placeholder="Fruto del amor y con la ilusión..." />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Aviso &quot;Solo adultos&quot; (déjalo vacío para ocultar)</label>
+          <textarea value={config.adultsOnlyText} onChange={e => updateField('adultsOnlyText', e.target.value)} rows={2} className={inputClass + ' resize-none'} style={inputStyle} placeholder="La celebración será exclusivamente para adultos..." />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Link mesa de regalos</label>
+          <input type="url" value={config.giftTableUrl} onChange={e => updateField('giftTableUrl', e.target.value)} className={inputClass} style={inputStyle} placeholder="https://..." />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Información de cuenta bancaria (se convierte en código QR)</label>
+          <textarea value={config.bankAccountInfo} onChange={e => updateField('bankAccountInfo', e.target.value)} rows={2} className={inputClass + ' resize-none'} style={inputStyle} placeholder="Banco: BBVA · Cuenta: 0123456789 · CLABE: ..." />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Link de álbum compartido</label>
+          <input type="url" value={config.sharedAlbumUrl} onChange={e => updateField('sharedAlbumUrl', e.target.value)} className={inputClass} style={inputStyle} placeholder="https://..." />
         </div>
       </section>
 

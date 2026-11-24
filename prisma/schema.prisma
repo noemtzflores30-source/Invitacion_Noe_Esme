@@ -28,6 +28,8 @@ model EventConfig {
   secondaryDeadline           String?
   coverImageUrl               String   @default("")
   galleryImages               String   @default("[]")
+  venuePhotoUrl               String   @default("")
+  galleryImagesV2             String   @default("[]")
   dressCode                   String   @default("Formal")
   additionalInfo              String   @default("")
   blessingText                String   @default("Con la bendición de Dios y de nuestras familias, hemos decidido unir nuestras vidas. Será un honor contar con su presencia en este día tan especial.")
@@ -42,6 +44,13 @@ model EventConfig {
   noticeTitle                 String   @default("Cuidado del recinto")
   noticeText                  String   @default("Con el fin de preservar este hermoso espacio donde compartiremos un día tan especial, agradecemos a los padres y tutores su apoyo supervisando a los menores en todo momento. Les recordamos que cualquier daño ocasionado a las instalaciones, mobiliario u objetos del recinto deberá ser cubierto por la persona responsable.")
   deadlineInvalidationMessage String   @default("Si no recibimos su confirmación dentro de la fecha establecida, su invitación quedará invalidada y sus lugares serán reasignados a otras personas.")
+  godparentsText              String   @default("")
+  formalInviteText            String   @default("Fruto del amor y con la ilusión de comenzar una nueva vida juntos, nos permitimos invitarle a acompañarnos a celebrar nuestro matrimonio.")
+  adultsOnlyText               String   @default("")
+  giftTableUrl                 String   @default("")
+  bankAccountInfo               String   @default("")
+  sharedAlbumUrl                String   @default("")
+  countdownQuoteText           String   @default("Queremos que nuestro amor sea la historia que escribamos todos los días de nuestra vida.")
   updatedAt                   DateTime @updatedAt
 }
 

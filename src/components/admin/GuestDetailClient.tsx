@@ -142,6 +142,14 @@ export default function GuestDetailClient({
           >
             Ver invitación ↗
           </Link>
+          <Link
+            href={`/invite/${invitation.id}/v2`}
+            target="_blank"
+            className="px-4 py-2 rounded-lg text-sm font-medium hover:opacity-80 transition-all whitespace-nowrap"
+            style={{ background: 'var(--sage-light)', color: 'var(--brown-dark)' }}
+          >
+            Vista alterna ↗
+          </Link>
         </div>
       </div>
 

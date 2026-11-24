@@ -206,6 +206,14 @@ export default function DashboardClient({
                     >
                       Ver invitación ↗
                     </Link>
+                    <Link
+                      href={`/invite/${inv.id}/v2`}
+                      target="_blank"
+                      className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80 whitespace-nowrap"
+                      style={{ background: 'var(--sage-light)', color: 'var(--brown-dark)' }}
+                    >
+                      Vista alterna ↗
+                    </Link>
                   </div>
                 </div>
               )

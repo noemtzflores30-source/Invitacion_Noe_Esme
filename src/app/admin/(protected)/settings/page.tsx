@@ -9,8 +9,9 @@ export default async function SettingsPage() {
   const config = await prisma.eventConfig.findUnique({ where: { id: 'main' } })
   const parsed = config ? {
     ...config,
-    itinerary: JSON.parse(config.itinerary) as { time: string; event: string; note?: string }[],
+    itinerary: JSON.parse(config.itinerary) as { time: string; event: string; note?: string; imageUrl?: string }[],
     galleryImages: JSON.parse(config.galleryImages) as string[],
+    galleryImagesV2: JSON.parse(config.galleryImagesV2) as string[],
     prohibitedColors: JSON.parse(config.prohibitedColors) as { name: string; hex: string }[],
   } : null
 
