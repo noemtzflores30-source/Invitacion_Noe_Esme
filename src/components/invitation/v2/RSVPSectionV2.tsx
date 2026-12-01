@@ -14,6 +14,7 @@ interface InvitationData {
   id: string
   titularName: string
   status: string
+  guestMessage?: string | null
   persons: Person[]
 }
 
@@ -37,10 +38,17 @@ export default function RSVPSectionV2({
 }) {
   const persons = sortAdultsFirst(invitation.persons)
   const multiPerson = persons.length > 1
+  const alreadyResponded = invitation.status === 'ACCEPTED' || invitation.status === 'REJECTED'
 
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [message, setMessage] = useState('')
-  const [submitted, setSubmitted] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(persons.filter(p => p.status === 'CONFIRMED').map(p => p.id))
+  )
+  const [message, setMessage] = useState(invitation.guestMessage || '')
+  // Mientras no venza la fecha límite, el invitado puede volver a editar su
+  // respuesta: "thanks" es la pantalla de confirmación con un botón para
+  // reabrir el formulario ("form"), en vez de un envío definitivo y sin vuelta.
+  const [mode, setMode] = useState<'form' | 'thanks'>(alreadyResponded ? 'thanks' : 'form')
+  const [hasResponded, setHasResponded] = useState(alreadyResponded)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -66,7 +74,8 @@ export default function RSVPSectionV2({
       body: JSON.stringify({ confirmedPersonIds: Array.from(selected), message }),
     })
     if (res.ok) {
-      setSubmitted(true)
+      setHasResponded(true)
+      setMode('thanks')
     } else {
       const data = await res.json()
       setError(data.error || 'Error al enviar respuesta')
@@ -74,9 +83,9 @@ export default function RSVPSectionV2({
     setLoading(false)
   }
 
-  if (submitted) {
+  if (mode === 'thanks') {
     return (
-      <section style={{ background: v2.ivory, padding: 'clamp(60px,12vw,100px) 20px' }}>
+      <section style={{ background: v2.ivory, padding: 'clamp(28px,6vw,44px) 20px clamp(70px,13vw,110px)' }}>
         <div style={{ maxWidth: 440, margin: '0 auto', background: v2.cardBg, border: `1px solid ${v2.border}`, borderRadius: 4, padding: 'clamp(36px,7vw,54px) 28px', textAlign: 'center', boxShadow: '0 14px 36px rgba(60,50,30,0.08)' }}>
           <div style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontWeight: 300, fontSize: 'clamp(28px,5vw,38px)', color: v2.oliveDark }}>
             {selected.size > 0 ? 'Gracias por confirmar' : 'Gracias por responder'}
@@ -86,6 +95,21 @@ export default function RSVPSectionV2({
               ? 'Nos llena de alegría saber que nos acompañarán en este día tan especial.'
               : 'Lamentamos que no puedan acompañarnos. Gracias por avisarnos con tiempo.'}
           </p>
+          <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 12, color: '#9a9484', lineHeight: 1.6, margin: '22px 0 0' }}>
+            {deadline
+              ? <>Puedes editar tu respuesta hasta el <span style={{ fontFamily: "'Times New Roman', Times, serif", fontStyle: 'italic', fontSize: 13 }}>{formatShortDate(deadline)}</span>.</>
+              : 'Puedes editar tu respuesta cuando quieras.'}
+          </p>
+          <button
+            onClick={() => setMode('form')}
+            style={{
+              marginTop: 18, background: 'transparent', color: v2.olive, border: `1px solid ${v2.olive}`,
+              borderRadius: 3, fontFamily: "'Jost', sans-serif", fontSize: 12, letterSpacing: '0.1em',
+              textTransform: 'uppercase', padding: '10px 22px', cursor: 'pointer',
+            }}
+          >
+            Editar respuesta
+          </button>
         </div>
       </section>
     )
@@ -94,7 +118,7 @@ export default function RSVPSectionV2({
   const confirmedCount = selected.size
 
   return (
-    <section style={{ background: v2.ivory, padding: 'clamp(70px,13vw,110px) 20px' }}>
+    <section style={{ background: v2.ivory, padding: 'clamp(28px,6vw,44px) 20px clamp(70px,13vw,110px)' }}>
       <div style={{ maxWidth: 480, margin: '0 auto', textAlign: 'center' }}>
         <div style={{ fontFamily: "'Jost', sans-serif", fontWeight: 400, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', color: v2.gold, marginBottom: 14 }}>
           Por favor
@@ -103,7 +127,9 @@ export default function RSVPSectionV2({
           Confirma tu Asistencia
         </h2>
         <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0' }}>
-          Nos encantaría contar con tu presencia. Ayúdanos a organizar todo con cariño confirmando antes de la fecha indicada.
+          {hasResponded
+            ? 'Puedes modificar tu respuesta las veces que quieras antes de la fecha límite.'
+            : 'Nos encantaría contar con tu presencia. Ayúdanos a organizar todo con cariño confirmando antes de la fecha indicada.'}
         </p>
         {deadline && (
           <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 500, fontSize: 12, letterSpacing: '0.04em', color: v2.olive, margin: '20px 0 0' }}>
@@ -113,9 +139,6 @@ export default function RSVPSectionV2({
       </div>
 
       <div style={{ maxWidth: 440, margin: 'clamp(36px,7vw,48px) auto 0', background: v2.cardBg, border: `1px solid ${v2.border}`, borderRadius: 4, padding: 'clamp(26px,5vw,38px)', boxShadow: '0 14px 36px rgba(60,50,30,0.06)' }}>
-        <label style={{ display: 'block', fontFamily: "'Jost', sans-serif", fontWeight: 400, fontSize: 10, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#9a9484', marginBottom: 8 }}>
-          Nombre
-        </label>
         <div style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: 'italic', fontSize: 20, color: v2.ink, marginBottom: 26, paddingBottom: 14, borderBottom: `1px solid ${v2.border}` }}>
           {invitation.titularName}
         </div>
@@ -250,17 +273,32 @@ export default function RSVPSectionV2({
           <div style={{ padding: 10, marginBottom: 16, fontSize: 13, borderRadius: 3, background: '#fbf0ee', color: '#9e4a35' }}>{error}</div>
         )}
 
-        <button
-          onClick={handleSubmit}
-          disabled={loading}
-          style={{
-            width: '100%', background: v2.oliveDark, color: '#fdf9ef', border: 'none', borderRadius: 3,
-            fontFamily: "'Jost', sans-serif", fontSize: 13, fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase',
-            padding: 16, cursor: loading ? 'default' : 'pointer', opacity: loading ? 0.7 : 1,
-          }}
-        >
-          {loading ? 'Enviando...' : 'Enviar respuesta'}
-        </button>
+        <div style={{ display: 'flex', gap: 10 }}>
+          {hasResponded && (
+            <button
+              onClick={() => setMode('thanks')}
+              disabled={loading}
+              style={{
+                flex: '0 0 auto', background: 'transparent', color: v2.inkSoft, border: `1px solid ${v2.border}`, borderRadius: 3,
+                fontFamily: "'Jost', sans-serif", fontSize: 13, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase',
+                padding: '0 18px', cursor: loading ? 'default' : 'pointer',
+              }}
+            >
+              Cancelar
+            </button>
+          )}
+          <button
+            onClick={handleSubmit}
+            disabled={loading}
+            style={{
+              flex: 1, background: v2.oliveDark, color: '#fdf9ef', border: 'none', borderRadius: 3,
+              fontFamily: "'Jost', sans-serif", fontSize: 13, fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase',
+              padding: 16, cursor: loading ? 'default' : 'pointer', opacity: loading ? 0.7 : 1,
+            }}
+          >
+            {loading ? 'Enviando...' : hasResponded ? 'Actualizar respuesta' : 'Enviar respuesta'}
+          </button>
+        </div>
       </div>
     </section>
   )

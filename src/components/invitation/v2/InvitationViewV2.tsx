@@ -19,6 +19,7 @@ interface InvitationData {
   id: string
   titularName: string
   status: string
+  guestMessage?: string | null
   persons: Person[]
 }
 
@@ -217,11 +218,11 @@ export default function InvitationViewV2({
         </section>
       )}
 
-      {isPersonalized && invitation && !deadlinePassed && !isResponded && (
+      {isPersonalized && invitation && !deadlinePassed && (
         <RSVPSectionV2 invitation={invitation} deadline={config?.deadline || null} />
       )}
 
-      {isPersonalized && invitation && isResponded && (
+      {isPersonalized && invitation && deadlinePassed && isResponded && (
         <section style={{ background: v2.ivory, padding: 'clamp(60px,12vw,100px) 20px' }}>
           <div style={{ maxWidth: 440, margin: '0 auto', background: v2.oliveDark, color: '#fdf9ef', padding: '48px 28px', textAlign: 'center', borderRadius: 4 }}>
             <div style={{ fontFamily: SCRIPT, fontSize: 'clamp(30px,6vw,40px)' }}>
@@ -799,10 +800,10 @@ function SharePhotos({ url }: { url: string }) {
 function InvitadoCard({ invitation }: { invitation: InvitationData }) {
   const persons = sortAdultsFirst(invitation.persons)
   return (
-    <section style={{ background: v2.ivory, padding: '0 20px clamp(56px,11vw,88px)' }}>
+    <section style={{ background: v2.ivory, padding: '0 20px clamp(24px,5vw,36px)' }}>
       <div style={{ maxWidth: 400, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(40px,8vw,54px) clamp(24px,5vw,36px) clamp(32px,6vw,44px)', textAlign: 'center', position: 'relative' }}>
         <div style={{ position: 'absolute', top: -34, left: '50%', transform: 'translateX(-50%)' }}>
-          <WaxSeal size={64} />
+          <img src="/SelloMD.png" alt="" style={{ width: 76, height: 76, objectFit: 'contain', display: 'block' }} />
         </div>
         <p style={{ fontFamily: SANS, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: v2.gold, margin: '26px 0 16px' }}>
           Esta invitación es para
@@ -812,7 +813,7 @@ function InvitadoCard({ invitation }: { invitation: InvitationData }) {
         {persons.length > 1 && (
           <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
             {persons.map(p => (
-              <span key={p.id} style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 15, color: v2.inkSoft }}>{p.name}</span>
+              <span key={p.id} style={{ fontFamily: SCRIPT, fontSize: 17, color: v2.ink }}>{p.name}</span>
             ))}
           </div>
         )}

@@ -14,10 +14,10 @@ export async function POST(
   })
 
   if (!invitation) return NextResponse.json({ error: 'No encontrada' }, { status: 404 })
-  if (invitation.status !== 'PENDING') {
-    return NextResponse.json({ error: 'La invitación ya fue respondida' }, { status: 400 })
-  }
 
+  // El invitado puede reenviar su respuesta cuantas veces quiera para
+  // corregirla, siempre que todavía esté dentro del plazo — por eso ya no se
+  // bloquea aquí por `status !== 'PENDING'`, solo por la fecha límite abajo.
   const config = await prisma.eventConfig.findUnique({ where: { id: 'main' } })
   const deadline = invitation.deadlineType === 'SECONDARY'
     ? config?.secondaryDeadline

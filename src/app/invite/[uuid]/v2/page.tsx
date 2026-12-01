@@ -65,6 +65,7 @@ export default async function PersonalizedInvitePageV2({
         id: invitation.id,
         titularName: invitation.titularName,
         status: invitation.status,
+        guestMessage: invitation.guestMessage,
         persons: invitation.persons.map(p => ({
           id: p.id,
           name: p.name,
