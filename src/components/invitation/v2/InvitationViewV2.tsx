@@ -392,7 +392,7 @@ function Countdown({ eventDate, ceremonyTime, quoteText }: { eventDate: string; 
 function Padres({ config }: { config: ConfigV2 }) {
   return (
     <section style={{ background: v2.ivory, padding: '0 20px clamp(56px,11vw,88px)' }}>
-      <div style={{ maxWidth: 420, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(40px,8vw,56px) clamp(24px,5vw,40px) clamp(32px,6vw,44px)', textAlign: 'center', position: 'relative' }}>
+      <div style={{ maxWidth: 440, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(40px,8vw,56px) clamp(24px,5vw,40px) clamp(32px,6vw,44px)', textAlign: 'center', position: 'relative' }}>
         <div style={{ position: 'absolute', top: -34, left: '50%', transform: 'translateX(-50%)' }}>
           <img src="/SelloMD.png" alt="" style={{ width: 76, height: 76, objectFit: 'contain', display: 'block' }} />
         </div>
@@ -726,7 +726,7 @@ function parseDressCodeDetail(text: string): { mujeres: string | null; hombres: 
 function AdultsOnly({ text }: { text: string }) {
   return (
     <section style={{ background: v2.ivory, padding: '0 20px clamp(56px,11vw,88px)' }}>
-      <div style={{ maxWidth: 400, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(34px,7vw,46px) clamp(24px,5vw,36px)', textAlign: 'center' }}>
+      <div style={{ maxWidth: 440, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(34px,7vw,46px) clamp(24px,5vw,36px)', textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}><WaxSeal size={52} /></div>
         <h3 style={{ margin: 0, fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(26px,5.5vw,32px)', color: v2.oliveDark }}>Solo Adultos</h3>
         <p style={{ fontFamily: SANS, fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0' }}>{text}</p>
@@ -801,7 +801,7 @@ function InvitadoCard({ invitation }: { invitation: InvitationData }) {
   const persons = sortAdultsFirst(invitation.persons)
   return (
     <section style={{ background: v2.ivory, padding: '0 20px clamp(24px,5vw,36px)' }}>
-      <div style={{ maxWidth: 400, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(40px,8vw,54px) clamp(24px,5vw,36px) clamp(32px,6vw,44px)', textAlign: 'center', position: 'relative' }}>
+      <div style={{ maxWidth: 440, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(40px,8vw,54px) clamp(24px,5vw,36px) clamp(32px,6vw,44px)', textAlign: 'center', position: 'relative' }}>
         <div style={{ position: 'absolute', top: -34, left: '50%', transform: 'translateX(-50%)' }}>
           <img src="/SelloMD.png" alt="" style={{ width: 76, height: 76, objectFit: 'contain', display: 'block' }} />
         </div>
