@@ -31,7 +31,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--cream)' }}>
+    <div className="admin-shell min-h-screen flex items-center justify-center" style={{ background: 'var(--cream)' }}>
       <div className="w-full max-w-md mx-4">
         {/* Header */}
         <div className="text-center mb-10">

@@ -22,7 +22,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   }, [mobileOpen])
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: 'var(--cream)' }}>
+    <div className="admin-shell flex h-screen overflow-hidden" style={{ background: 'var(--cream)' }}>
       {/* Desktop sidebar — persistent, collapsible */}
       <div className="hidden md:flex h-full">
         <AdminSidebar />

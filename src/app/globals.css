@@ -48,6 +48,24 @@ body {
   text-transform: uppercase;
 }
 
+/* Admin panel — browsers don't give <button> a pointer cursor by default
+   (only <a href> gets that), so every clickable control here was showing
+   the plain arrow cursor even though it reacts to clicks. */
+.admin-shell button:not(:disabled),
+.admin-shell a,
+.admin-shell [role="button"],
+.admin-shell select,
+.admin-shell input[type="checkbox"],
+.admin-shell input[type="radio"],
+.admin-shell label:has(input[type="checkbox"]),
+.admin-shell label:has(input[type="radio"]) {
+  cursor: pointer;
+}
+
+.admin-shell button:disabled {
+  cursor: not-allowed;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

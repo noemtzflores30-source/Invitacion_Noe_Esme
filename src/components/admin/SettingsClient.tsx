@@ -103,6 +103,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
   const [error, setError] = useState('')
   const [newGalleryUrl, setNewGalleryUrl] = useState('')
   const [newGalleryUrlV2, setNewGalleryUrlV2] = useState('')
+  const [dragIndex, setDragIndex] = useState<number | null>(null)
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null)
 
   function updateField<K extends keyof Config>(key: K, value: Config[K]) {
     setConfig(prev => ({ ...prev, [key]: value }))
@@ -121,6 +123,16 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
 
   function removeItineraryItem(i: number) {
     setConfig(prev => ({ ...prev, itinerary: prev.itinerary.filter((_, idx) => idx !== i) }))
+  }
+
+  function moveItineraryItem(from: number, to: number) {
+    setConfig(prev => {
+      if (to < 0 || to >= prev.itinerary.length) return prev
+      const next = [...prev.itinerary]
+      const [moved] = next.splice(from, 1)
+      next.splice(to, 0, moved)
+      return { ...prev, itinerary: next }
+    })
   }
 
   function addGalleryImage() {
@@ -351,8 +363,58 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
           <p className="text-sm text-center py-4" style={{ color: 'var(--brown-mid)' }}>Sin itinerario</p>
         )}
         {config.itinerary.map((item, i) => (
-          <div key={i} className="p-3 sm:p-3 rounded-lg space-y-3" style={{ background: 'var(--cream)' }}>
+          <div
+            key={i}
+            draggable
+            onDragStart={() => setDragIndex(i)}
+            onDragOver={e => { e.preventDefault(); if (dragOverIndex !== i) setDragOverIndex(i) }}
+            onDragLeave={() => setDragOverIndex(prev => (prev === i ? null : prev))}
+            onDrop={e => {
+              e.preventDefault()
+              if (dragIndex !== null && dragIndex !== i) moveItineraryItem(dragIndex, i)
+              setDragIndex(null)
+              setDragOverIndex(null)
+            }}
+            onDragEnd={() => { setDragIndex(null); setDragOverIndex(null) }}
+            className="p-3 sm:p-3 rounded-lg space-y-3 transition-shadow"
+            style={{
+              background: 'var(--cream)',
+              outline: dragOverIndex === i && dragIndex !== null && dragIndex !== i ? '2px dashed var(--gold-dark)' : 'none',
+              opacity: dragIndex === i ? 0.5 : 1,
+            }}
+          >
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 sm:items-center">
+              <div className="flex gap-1 items-center shrink-0">
+                <span
+                  title="Arrastra para reordenar"
+                  className="hidden sm:flex w-7 h-9 items-center justify-center text-sm select-none"
+                  style={{ color: 'var(--brown-mid)', opacity: 0.5, cursor: 'grab' }}
+                >
+                  ⠿
+                </span>
+                <div className="flex flex-col">
+                  <button
+                    type="button"
+                    onClick={() => moveItineraryItem(i, i - 1)}
+                    disabled={i === 0}
+                    title="Mover arriba"
+                    className="w-6 h-4 flex items-center justify-center text-xs leading-none hover:opacity-70 transition-opacity disabled:opacity-20"
+                    style={{ color: 'var(--brown-mid)' }}
+                  >
+                    ▲
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveItineraryItem(i, i + 1)}
+                    disabled={i === config.itinerary.length - 1}
+                    title="Mover abajo"
+                    className="w-6 h-4 flex items-center justify-center text-xs leading-none hover:opacity-70 transition-opacity disabled:opacity-20"
+                    style={{ color: 'var(--brown-mid)' }}
+                  >
+                    ▼
+                  </button>
+                </div>
+              </div>
               <div className="flex gap-2 sm:contents">
                 <input
                   type="time"
