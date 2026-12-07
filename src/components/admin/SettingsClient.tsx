@@ -45,6 +45,7 @@ interface Config {
   giftMessage: string
   noticeTitle: string
   noticeText: string
+  noticeTextAdults: string
   deadlineInvalidationMessage: string
   godparentsText: string
   formalInviteText: string
@@ -87,6 +88,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
     giftMessage: '',
     noticeTitle: '',
     noticeText: '',
+    noticeTextAdults: '',
     deadlineInvalidationMessage: '',
     godparentsText: '',
     formalInviteText: '',
@@ -578,14 +580,23 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
 
       {/* Formal notice */}
       <section className="bg-white rounded-2xl p-6 space-y-5" style={{ border: '1px solid var(--border)' }}>
-        <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Aviso importante</h2>
+        <div>
+          <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Aviso importante</h2>
+          <p className="text-xs mt-1" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+            Se muestra solo en invitaciones personalizadas. Si entre los invitados de esa invitación hay al menos un niño, siempre se usa el texto principal; si son puros adultos, se usa el texto &quot;solo adultos&quot; (si está vacío, no se muestra nada).
+          </p>
+        </div>
         <div>
           <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Título</label>
           <input type="text" value={config.noticeTitle} onChange={e => updateField('noticeTitle', e.target.value)} className={inputClass} style={inputStyle} placeholder="Cuidado del recinto" />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Texto</label>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Texto (cuando hay niños invitados)</label>
           <textarea value={config.noticeText} onChange={e => updateField('noticeText', e.target.value)} rows={3} className={inputClass + ' resize-none'} style={inputStyle} placeholder="Con el fin de preservar este hermoso espacio..." />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Texto (solo adultos, sin niños)</label>
+          <textarea value={config.noticeTextAdults} onChange={e => updateField('noticeTextAdults', e.target.value)} rows={3} className={inputClass + ' resize-none'} style={inputStyle} placeholder="Con el fin de preservar este hermoso espacio..." />
         </div>
       </section>
 

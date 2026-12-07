@@ -60,6 +60,9 @@ interface ConfigV2 {
   groomFatherName: string
   groomMotherName: string
   giftMessage: string
+  noticeTitle: string
+  noticeText: string
+  noticeTextAdults: string
   deadlineInvalidationMessage: string
   godparentsText: string
   formalInviteText: string
@@ -149,6 +152,8 @@ export default function InvitationViewV2({
   const deadlinePassed = isDeadlinePassed(config?.deadline)
   const isPersonalized = !!invitation
   const isResponded = invitation?.status === 'ACCEPTED' || invitation?.status === 'REJECTED'
+  const hasChild = !!invitation?.persons.some(p => p.isChild)
+  const noticeText = hasChild ? config?.noticeText : config?.noticeTextAdults
 
   return (
     <div className="v2-bg" style={{ minHeight: '100vh', color: v2.ink }}>
@@ -241,6 +246,10 @@ export default function InvitationViewV2({
             </p>
           </div>
         </section>
+      )}
+
+      {isPersonalized && noticeText && (
+        <Reveal><VenueCare title={config?.noticeTitle} text={noticeText} /></Reveal>
       )}
 
       <FooterV2 eventDate={eventDate} />
@@ -488,9 +497,9 @@ function CeremoniaRecepcion({
   return (
     <section style={{ position: 'relative', height: 'clamp(440px,60vw,620px)', overflow: 'hidden' }}>
       {hasPhoto && (
-        <div aria-hidden className="v2-venue-backdrop" style={{ backgroundImage: `url(${photoSrc})` }} />
+        <div aria-hidden className="v2-hero-backdrop" style={{ backgroundImage: `url(${photoSrc})` }} />
       )}
-      <div className={hasPhoto ? 'v2-venue-frame' : 'v2-hero-frame v2-hero-frame--full'}>
+      <div className={hasPhoto ? 'v2-hero-frame' : 'v2-hero-frame v2-hero-frame--full'}>
         {hasPhoto ? (
           <img src={photoSrc} alt="" className="v2-hero-photo" />
         ) : (
@@ -631,7 +640,7 @@ function Itinerario({ items }: { items: ItineraryItem[] }) {
               <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', paddingRight: 22 }}>
                 {icon}
               </div>
-              <div style={{ flex: '0 0 auto', width: 18, height: 18, borderRadius: '50%', background: v2.oliveDark, zIndex: 1 }} />
+              <div style={{ flex: '0 0 auto', width: 14, height: 14, borderRadius: '50%', background: v2.ivory, border: `2px solid ${v2.oliveDark}`, zIndex: 1 }} />
               <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-start', paddingLeft: 22 }}>
                 {label}
               </div>
@@ -759,6 +768,18 @@ function AdultsOnly({ text }: { text: string }) {
       <div style={{ maxWidth: 440, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(34px,7vw,46px) clamp(24px,5vw,36px)', textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}><WaxSeal size={52} /></div>
         <h3 style={{ margin: 0, fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(26px,5.5vw,32px)', color: v2.oliveDark }}>Solo Adultos</h3>
+        <p style={{ fontFamily: SANS, fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0' }}>{text}</p>
+      </div>
+    </section>
+  )
+}
+
+function VenueCare({ title, text }: { title?: string; text: string }) {
+  return (
+    <section style={{ background: v2.ivory, padding: '0 20px clamp(56px,11vw,88px)' }}>
+      <div style={{ maxWidth: 440, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(34px,7vw,46px) clamp(24px,5vw,36px)', textAlign: 'center' }}>
+        <div style={{ fontFamily: SANS, fontSize: 10, letterSpacing: '0.2em', textTransform: 'uppercase', color: v2.gold, marginBottom: 14 }}>Aviso importante</div>
+        <h3 style={{ margin: 0, fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(26px,5.5vw,32px)', color: v2.oliveDark }}>{title || 'Cuidado del recinto'}</h3>
         <p style={{ fontFamily: SANS, fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0' }}>{text}</p>
       </div>
     </section>

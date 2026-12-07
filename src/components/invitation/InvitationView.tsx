@@ -56,6 +56,7 @@ interface Config {
   giftMessage: string
   noticeTitle: string
   noticeText: string
+  noticeTextAdults: string
   deadlineInvalidationMessage: string
   backgroundMusicUrl?: string
 }
@@ -98,6 +99,7 @@ export default function InvitationView({
   const isPersonalized = !!invitation
   const isResponded = invitation?.status === 'ACCEPTED' || invitation?.status === 'REJECTED'
   const hasChild = !!invitation?.persons.some(p => p.isChild)
+  const noticeText = hasChild ? config?.noticeText : config?.noticeTextAdults
 
   return (
     <div className="min-h-screen invitation-bg">
@@ -198,12 +200,12 @@ export default function InvitationView({
         </section>
       )}
 
-      {isPersonalized && hasChild && config?.noticeText && (
+      {isPersonalized && noticeText && (
         <section style={{ maxWidth: 680, margin: '0 auto', padding: 'clamp(64px,12vw,96px) clamp(20px,5vw,28px)' }}>
           <div style={{ border: `1px solid ${c.border}`, borderTop: `3px solid ${c.gold}`, background: '#fffdfb', padding: 'clamp(28px,5vw,46px)', textAlign: 'center' }}>
             <div className="font-label" style={{ fontSize: 14, color: c.gold }}>Aviso importante</div>
-            <h3 style={{ margin: '14px 0 22px', fontWeight: 400, fontSize: 'clamp(24px,4vw,32px)', color: c.heading }}>{config.noticeTitle || 'Cuidado del recinto'}</h3>
-            <p style={{ fontSize: 19, lineHeight: 1.7, fontWeight: 300, color: c.textBody, margin: 0, textAlign: 'justify' }}>{config.noticeText}</p>
+            <h3 style={{ margin: '14px 0 22px', fontWeight: 400, fontSize: 'clamp(24px,4vw,32px)', color: c.heading }}>{config?.noticeTitle || 'Cuidado del recinto'}</h3>
+            <p style={{ fontSize: 19, lineHeight: 1.7, fontWeight: 300, color: c.textBody, margin: 0, textAlign: 'justify' }}>{noticeText}</p>
           </div>
         </section>
       )}

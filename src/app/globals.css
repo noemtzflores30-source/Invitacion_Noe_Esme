@@ -203,36 +203,3 @@ body {
   border: 1.5px solid #5c1a2a;
   animation: v2-pulse-ring 1.8s ease-out infinite;
 }
-
-/* "Lugar del evento" — a fondo de foto distinto al Hero: siempre muestra la
-   foto completa (sin recortar) sobre un fondo desenfocado de sí misma, en
-   cualquier tamaño de pantalla (el Hero, en cambio, sí llena la pantalla en
-   móvil a propósito). */
-.v2-venue-frame {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  right: auto;
-  width: auto;
-  transform: translateX(-50%);
-  z-index: 1;
-}
-.v2-venue-frame .v2-hero-photo {
-  width: auto;
-  height: 100%;
-  max-width: 100vw;
-  object-fit: contain;
-}
-.v2-venue-backdrop {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  background-size: cover;
-  background-position: center;
-  filter: blur(60px) brightness(0.7) saturate(1.15);
-  transform: scale(1.2);
-}

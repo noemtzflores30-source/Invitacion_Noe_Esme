@@ -40,6 +40,7 @@ export default async function GenericInvitePage() {
       giftMessage: config.giftMessage,
       noticeTitle: config.noticeTitle,
       noticeText: config.noticeText,
+      noticeTextAdults: config.noticeTextAdults,
       deadlineInvalidationMessage: config.deadlineInvalidationMessage,
       backgroundMusicUrl: config.backgroundMusicUrl,
     }
@@ -70,6 +71,9 @@ export default async function GenericInvitePage() {
     groomFatherName: config.groomFatherName,
     groomMotherName: config.groomMotherName,
     giftMessage: config.giftMessage,
+    noticeTitle: config.noticeTitle,
+    noticeText: config.noticeText,
+    noticeTextAdults: config.noticeTextAdults,
     deadlineInvalidationMessage: config.deadlineInvalidationMessage,
     godparentsText: config.godparentsText,
     formalInviteText: config.formalInviteText,

@@ -33,6 +33,7 @@ export default async function GenericInvitePage() {
     giftMessage: config.giftMessage,
     noticeTitle: config.noticeTitle,
     noticeText: config.noticeText,
+    noticeTextAdults: config.noticeTextAdults,
     deadlineInvalidationMessage: config.deadlineInvalidationMessage,
     backgroundMusicUrl: config.backgroundMusicUrl,
   } : null
