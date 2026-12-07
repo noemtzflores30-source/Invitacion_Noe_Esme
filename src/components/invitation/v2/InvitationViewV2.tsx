@@ -12,6 +12,7 @@ interface Person {
   id: string
   name: string
   isChild: boolean
+  isPlusOne?: boolean
   status: string
 }
 
@@ -67,6 +68,7 @@ interface ConfigV2 {
   bankAccountInfo: string
   sharedAlbumUrl: string
   countdownQuoteText: string
+  backgroundMusicUrl?: string
 }
 
 // Olive / ivory / gold palette — intentionally distinct from the original
@@ -219,7 +221,11 @@ export default function InvitationViewV2({
       )}
 
       {isPersonalized && invitation && !deadlinePassed && (
-        <RSVPSectionV2 invitation={invitation} deadline={config?.deadline || null} />
+        <RSVPSectionV2
+          invitation={invitation}
+          deadline={config?.deadline || null}
+          deadlineInvalidationMessage={config?.deadlineInvalidationMessage}
+        />
       )}
 
       {isPersonalized && invitation && deadlinePassed && isResponded && (
@@ -238,7 +244,43 @@ export default function InvitationViewV2({
       )}
 
       <FooterV2 eventDate={eventDate} />
+
+      {config?.backgroundMusicUrl && <MusicPlayerV2 url={config.backgroundMusicUrl} />}
     </div>
+  )
+}
+
+function MusicPlayerV2({ url }: { url: string }) {
+  const [playing, setPlaying] = useState(false)
+  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null)
+
+  function toggle() {
+    if (!audioEl) return
+    if (playing) {
+      audioEl.pause()
+    } else {
+      audioEl.play().catch(() => {})
+    }
+    setPlaying(!playing)
+  }
+
+  return (
+    <>
+      <audio ref={setAudioEl} src={url} loop />
+      <button
+        onClick={toggle}
+        aria-label={playing ? 'Pausar música' : 'Reproducir música'}
+        style={{
+          position: 'fixed', bottom: 22, right: 22, zIndex: 50,
+          width: 52, height: 52, borderRadius: '50%',
+          background: v2.oliveDark, color: '#fdf9ef', border: 'none',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 20, cursor: 'pointer', boxShadow: '0 6px 18px rgba(0,0,0,0.25)',
+        }}
+      >
+        {playing ? '❚❚' : '♪'}
+      </button>
+    </>
   )
 }
 
@@ -813,7 +855,9 @@ function InvitadoCard({ invitation }: { invitation: InvitationData }) {
         {persons.length > 1 && (
           <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
             {persons.map(p => (
-              <span key={p.id} style={{ fontFamily: SCRIPT, fontSize: 17, color: v2.ink }}>{p.name}</span>
+              <span key={p.id} style={{ fontFamily: SCRIPT, fontSize: 17, color: v2.ink, fontStyle: p.isPlusOne && !p.name ? 'italic' : 'normal' }}>
+                {p.isPlusOne && !p.name ? 'Tu acompañante (+1)' : p.name}
+              </span>
             ))}
           </div>
         )}

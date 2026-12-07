@@ -39,6 +39,7 @@ export default async function GenericInvitePageV2() {
     bankAccountInfo: config.bankAccountInfo,
     sharedAlbumUrl: config.sharedAlbumUrl,
     countdownQuoteText: config.countdownQuoteText,
+    backgroundMusicUrl: config.backgroundMusicUrl,
   } : null
 
   return (

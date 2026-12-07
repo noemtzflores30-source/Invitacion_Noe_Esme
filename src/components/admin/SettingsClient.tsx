@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import ImageUploader from './ImageUploader'
+import AudioUploader from './AudioUploader'
 
 interface ItineraryItem {
   time: string
@@ -52,6 +53,8 @@ interface Config {
   bankAccountInfo: string
   sharedAlbumUrl: string
   countdownQuoteText: string
+  useV1Design: boolean
+  backgroundMusicUrl: string
 }
 
 export default function SettingsClient({ initialConfig }: { initialConfig: Config | null }) {
@@ -92,6 +95,8 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
     bankAccountInfo: '',
     sharedAlbumUrl: '',
     countdownQuoteText: '',
+    useV1Design: false,
+    backgroundMusicUrl: '',
   })
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -178,6 +183,24 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
 
   return (
     <div className="space-y-6">
+      {/* Diseño de la invitación */}
+      <section className="bg-white rounded-2xl p-6 space-y-4" style={{ border: '1px solid var(--border)' }}>
+        <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Diseño de la invitación</h2>
+        <label className="flex items-center gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={config.useV1Design}
+            onChange={e => updateField('useV1Design', e.target.checked)}
+            className="w-5 h-5 rounded cursor-pointer"
+          />
+          <span className="text-sm font-medium" style={labelStyle}>Usar el diseño clásico (v1) como vista predeterminada</span>
+        </label>
+        <p className="text-xs" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+          Apagado: todos los invitados (link con y sin UUID) ven el diseño nuevo. Encendido: regresan a ver el diseño
+          clásico. Las vistas fijas <code>/invite/v1</code> y <code>/invite/v2</code> siguen disponibles para previsualizar cualquiera de las dos sin importar este interruptor.
+        </p>
+      </section>
+
       {/* Event info */}
       <section className="bg-white rounded-2xl p-6 space-y-5" style={{ border: '1px solid var(--border)' }}>
         <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Información del evento</h2>
@@ -633,6 +656,42 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
           <label className="block text-sm font-medium mb-1.5" style={labelStyle}>Link de álbum compartido</label>
           <input type="url" value={config.sharedAlbumUrl} onChange={e => updateField('sharedAlbumUrl', e.target.value)} className={inputClass} style={inputStyle} placeholder="https://..." />
         </div>
+      </section>
+
+      {/* Background music */}
+      <section className="bg-white rounded-2xl p-6 space-y-5" style={{ border: '1px solid var(--border)' }}>
+        <div>
+          <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Música de fondo</h2>
+          <p className="text-xs mt-1" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+            Se reproduce con un botón flotante dentro de la invitación (clásica o nueva). Déjalo vacío para no mostrar música.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <AudioUploader
+            label="Subir audio"
+            onUploaded={url => updateField('backgroundMusicUrl', url)}
+          />
+          {config.backgroundMusicUrl && (
+            <button
+              onClick={() => updateField('backgroundMusicUrl', '')}
+              className="text-sm hover:opacity-70 transition-opacity"
+              style={{ color: '#dc2626' }}
+            >
+              ✕ Quitar música
+            </button>
+          )}
+        </div>
+        <input
+          type="url"
+          value={config.backgroundMusicUrl}
+          onChange={e => updateField('backgroundMusicUrl', e.target.value)}
+          className={inputClass}
+          style={inputStyle}
+          placeholder="o pega una URL directamente..."
+        />
+        {config.backgroundMusicUrl && (
+          <audio controls src={config.backgroundMusicUrl} className="w-full" />
+        )}
       </section>
 
       {error && <div className="p-4 rounded-lg text-sm" style={{ background: '#fef2f2', color: '#dc2626' }}>{error}</div>}

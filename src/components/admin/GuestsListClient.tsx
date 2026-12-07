@@ -27,7 +27,7 @@ const PERSON_STATUS_BY_FILTER: Record<string, string> = {
   REJECTED: 'REJECTED',
 }
 
-export default function GuestsListClient({ invitations }: { invitations: Invitation[] }) {
+export default function GuestsListClient({ invitations, useV1Design }: { invitations: Invitation[]; useV1Design?: boolean }) {
   const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState('ALL')
   const [filterInvitedBy, setFilterInvitedBy] = useState('ALL')
@@ -162,7 +162,7 @@ export default function GuestsListClient({ invitations }: { invitations: Invitat
                             Invitación ↗
                           </Link>
                           <Link
-                            href={`/invite/${inv.id}/v2`}
+                            href={useV1Design ? `/invite/${inv.id}/v2` : `/invite/${inv.id}/v1`}
                             target="_blank"
                             className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
                             style={{ background: 'var(--sage-light)', color: 'var(--brown-dark)' }}

@@ -57,6 +57,7 @@ export default async function PersonalizedInvitePageV2({
     bankAccountInfo: config.bankAccountInfo,
     sharedAlbumUrl: config.sharedAlbumUrl,
     countdownQuoteText: config.countdownQuoteText,
+    backgroundMusicUrl: config.backgroundMusicUrl,
   } : null
 
   return (
@@ -70,6 +71,7 @@ export default async function PersonalizedInvitePageV2({
           id: p.id,
           name: p.name,
           isChild: p.isChild,
+          isPlusOne: p.isPlusOne,
           status: p.status,
         })),
       }}

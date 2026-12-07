@@ -7,6 +7,7 @@ interface Person {
   id: string
   name: string
   isChild: boolean
+  isPlusOne?: boolean
   status: string
 }
 
@@ -32,9 +33,11 @@ const v2 = {
 export default function RSVPSectionV2({
   invitation,
   deadline,
+  deadlineInvalidationMessage,
 }: {
   invitation: InvitationData
   deadline: string | null
+  deadlineInvalidationMessage?: string
 }) {
   const persons = sortAdultsFirst(invitation.persons)
   const multiPerson = persons.length > 1
@@ -44,6 +47,12 @@ export default function RSVPSectionV2({
     () => new Set(persons.filter(p => p.status === 'CONFIRMED').map(p => p.id))
   )
   const [message, setMessage] = useState(invitation.guestMessage || '')
+  // Nombre que el invitado escribe para su "+1" — persons ya trae el nombre
+  // real si ya lo había llenado antes, así que esto también sirve para
+  // editarlo en un reenvío.
+  const [companionNames, setCompanionNames] = useState<Record<string, string>>(
+    () => Object.fromEntries(persons.filter(p => p.isPlusOne).map(p => [p.id, p.name]))
+  )
   // Mientras no venza la fecha límite, el invitado puede volver a editar su
   // respuesta: "thanks" es la pantalla de confirmación con un botón para
   // reabrir el formulario ("form"), en vez de un envío definitivo y sin vuelta.
@@ -66,12 +75,20 @@ export default function RSVPSectionV2({
   }
 
   async function handleSubmit() {
+    const missingCompanionName = persons.some(
+      p => p.isPlusOne && selected.has(p.id) && !(companionNames[p.id] || '').trim()
+    )
+    if (missingCompanionName) {
+      setError('Escribe el nombre de tu acompañante antes de enviar.')
+      return
+    }
+
     setLoading(true)
     setError('')
     const res = await fetch(`/api/invitations/${invitation.id}/rsvp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ confirmedPersonIds: Array.from(selected), message }),
+      body: JSON.stringify({ confirmedPersonIds: Array.from(selected), message, companionNames }),
     })
     if (res.ok) {
       setHasResponded(true)
@@ -136,6 +153,11 @@ export default function RSVPSectionV2({
             Responder antes del <span style={{ fontFamily: "'Times New Roman', Times, serif", fontStyle: 'italic', fontSize: 14 }}>{formatShortDate(deadline)}</span>
           </p>
         )}
+        {deadline && deadlineInvalidationMessage && (
+          <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 500, fontSize: 13, lineHeight: 1.6, color: v2.oliveDark, margin: '14px auto 0', maxWidth: 420 }}>
+            ⚠ {deadlineInvalidationMessage}
+          </p>
+        )}
       </div>
 
       <div style={{ maxWidth: 440, margin: 'clamp(36px,7vw,48px) auto 0', background: v2.cardBg, border: `1px solid ${v2.border}`, borderRadius: 4, padding: 'clamp(26px,5vw,38px)', boxShadow: '0 14px 36px rgba(60,50,30,0.06)' }}>
@@ -184,30 +206,52 @@ export default function RSVPSectionV2({
               {persons.map(p => {
                 const isSelected = selected.has(p.id)
                 return (
-                  <button
+                  <div
                     key={p.id}
-                    onClick={() => togglePerson(p.id)}
-                    aria-pressed={isSelected}
                     style={{
-                      display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left',
+                      display: 'flex', alignItems: 'center', gap: 10, width: '100%',
                       background: isSelected ? '#f2f4ec' : 'transparent',
                       border: `1px solid ${isSelected ? v2.olive : v2.border}`,
-                      borderRadius: 3, padding: '11px 14px', cursor: 'pointer',
+                      borderRadius: 3, padding: '11px 14px',
                       transition: 'all 0.2s ease',
                     }}
                   >
-                    <span style={{
-                      flex: '0 0 18px', width: 18, height: 18, borderRadius: '50%',
-                      border: `1px solid ${isSelected ? v2.olive : '#cfc9b8'}`,
-                      background: isSelected ? v2.olive : 'transparent',
-                      color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11,
-                    }}>
-                      {isSelected ? '✓' : ''}
-                    </span>
-                    <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: v2.ink, opacity: isSelected ? 1 : 0.45 }}>
-                      {p.name}
-                    </span>
-                  </button>
+                    <button
+                      onClick={() => togglePerson(p.id)}
+                      aria-pressed={isSelected}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 12, flex: p.isPlusOne ? '0 0 auto' : 1, minWidth: 0, textAlign: 'left',
+                        background: 'transparent', border: 'none', padding: 0, cursor: 'pointer',
+                      }}
+                    >
+                      <span style={{
+                        flex: '0 0 18px', width: 18, height: 18, borderRadius: '50%',
+                        border: `1px solid ${isSelected ? v2.olive : '#cfc9b8'}`,
+                        background: isSelected ? v2.olive : 'transparent',
+                        color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11,
+                      }}>
+                        {isSelected ? '✓' : ''}
+                      </span>
+                      {!p.isPlusOne && (
+                        <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: v2.ink, opacity: isSelected ? 1 : 0.45 }}>
+                          {p.name}
+                        </span>
+                      )}
+                    </button>
+                    {p.isPlusOne && (
+                      <input
+                        value={companionNames[p.id] || ''}
+                        onChange={e => setCompanionNames(prev => ({ ...prev, [p.id]: e.target.value }))}
+                        onClick={e => e.stopPropagation()}
+                        placeholder="Nombre de tu acompañante (+1)"
+                        style={{
+                          flex: 1, minWidth: 0, fontFamily: "'Cormorant Garamond', serif", fontSize: 16,
+                          color: v2.ink, border: `1px solid ${v2.border}`, borderRadius: 3, background: '#fff',
+                          padding: '7px 10px', outline: 'none',
+                        }}
+                      />
+                    )}
+                  </div>
                 )
               })}
             </div>
@@ -245,6 +289,18 @@ export default function RSVPSectionV2({
                 No asistiré
               </button>
             </div>
+            {persons[0]?.isPlusOne && (
+              <input
+                value={companionNames[persons[0].id] || ''}
+                onChange={e => setCompanionNames(prev => ({ ...prev, [persons[0].id]: e.target.value }))}
+                placeholder="Nombre de tu acompañante (+1)"
+                style={{
+                  width: '100%', boxSizing: 'border-box', fontFamily: "'Cormorant Garamond', serif", fontSize: 16,
+                  color: v2.ink, border: `1px solid ${v2.border}`, borderRadius: 3, background: '#fff',
+                  padding: '10px 12px', outline: 'none', marginBottom: 10,
+                }}
+              />
+            )}
           </>
         )}
 

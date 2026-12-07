@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 interface PersonInput {
   name: string
   isChild: boolean
+  isPlusOne?: boolean
 }
 
 interface GuestFormProps {
@@ -40,17 +41,30 @@ export default function GuestForm({ availableSlots, initialData }: GuestFormProp
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const slotsNeeded = calcSlots(persons.filter(p => p.name.trim()))
+  // Una fila "+1" cuenta aunque no tenga nombre todavía — lo escribirá el
+  // invitado al confirmar su asistencia.
+  const validPersons = persons.filter(p => p.name.trim() || p.isPlusOne)
+  const slotsNeeded = calcSlots(validPersons)
   const slotsOk = slotsNeeded <= availableSlots
 
   function addPerson() {
-    const newSlots = calcSlots([...persons.filter(p => p.name.trim()), { name: 'x', isChild: false }])
+    const newSlots = calcSlots([...validPersons, { name: 'x', isChild: false }])
     if (newSlots > availableSlots && !isEdit) {
       setError(`No puedes agregar más personas. Límite de ${availableSlots} lugares alcanzado.`)
       return
     }
     setError('')
     setPersons(prev => [...prev, { name: '', isChild: false }])
+  }
+
+  function addPlusOne() {
+    const newSlots = calcSlots([...validPersons, { name: '', isChild: false, isPlusOne: true }])
+    if (newSlots > availableSlots && !isEdit) {
+      setError(`No puedes agregar más personas. Límite de ${availableSlots} lugares alcanzado.`)
+      return
+    }
+    setError('')
+    setPersons(prev => [...prev, { name: '', isChild: false, isPlusOne: true }])
   }
 
   function removePerson(i: number) {
@@ -65,7 +79,6 @@ export default function GuestForm({ availableSlots, initialData }: GuestFormProp
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const validPersons = persons.filter(p => p.name.trim())
     if (!validPersons.length) {
       setError('Agrega al menos una persona')
       return
@@ -185,25 +198,37 @@ export default function GuestForm({ availableSlots, initialData }: GuestFormProp
         <div className="space-y-3">
           {persons.map((p, i) => (
             <div key={i} className="flex flex-wrap gap-3 items-center">
-              <input
-                type="text"
-                value={p.name}
-                onChange={e => updatePerson(i, 'name', e.target.value)}
-                placeholder={`Nombre ${i + 1}`}
-                className="flex-1 min-w-[160px] px-4 py-2.5 rounded-lg text-sm outline-none"
-                style={{ background: 'var(--cream)', border: '1px solid var(--gold-light)', color: 'var(--brown-dark)' }}
-              />
+              {p.isPlusOne ? (
+                <div
+                  className="flex-1 min-w-[160px] px-4 py-2.5 rounded-lg text-sm flex items-center gap-2"
+                  style={{ background: 'var(--sage-light)', color: 'var(--brown-dark)' }}
+                >
+                  <span className="font-medium">+1</span>
+                  <span className="opacity-80">— el invitado escribirá el nombre al confirmar</span>
+                </div>
+              ) : (
+                <input
+                  type="text"
+                  value={p.name}
+                  onChange={e => updatePerson(i, 'name', e.target.value)}
+                  placeholder={`Nombre ${i + 1}`}
+                  className="flex-1 min-w-[160px] px-4 py-2.5 rounded-lg text-sm outline-none"
+                  style={{ background: 'var(--cream)', border: '1px solid var(--gold-light)', color: 'var(--brown-dark)' }}
+                />
+              )}
               <div className="flex items-center gap-3 shrink-0">
-                <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap" style={{ color: 'var(--brown-mid)' }}>
-                  <input
-                    type="checkbox"
-                    checked={p.isChild}
-                    onChange={e => updatePerson(i, 'isChild', e.target.checked)}
-                    className="w-4 h-4 rounded"
-                    style={{ accentColor: 'var(--gold)' }}
-                  />
-                  Menor 8 años
-                </label>
+                {!p.isPlusOne && (
+                  <label className="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap" style={{ color: 'var(--brown-mid)' }}>
+                    <input
+                      type="checkbox"
+                      checked={p.isChild}
+                      onChange={e => updatePerson(i, 'isChild', e.target.checked)}
+                      className="w-4 h-4 rounded"
+                      style={{ accentColor: 'var(--gold)' }}
+                    />
+                    Menor 8 años
+                  </label>
+                )}
                 {persons.length > 1 && (
                   <button
                     type="button"
@@ -219,14 +244,24 @@ export default function GuestForm({ availableSlots, initialData }: GuestFormProp
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={addPerson}
-          className="flex items-center gap-2 text-sm font-medium transition-all hover:opacity-80"
-          style={{ color: 'var(--gold-dark)' }}
-        >
-          + Agregar persona
-        </button>
+        <div className="flex flex-wrap gap-4">
+          <button
+            type="button"
+            onClick={addPerson}
+            className="flex items-center gap-2 text-sm font-medium transition-all hover:opacity-80"
+            style={{ color: 'var(--gold-dark)' }}
+          >
+            + Agregar persona
+          </button>
+          <button
+            type="button"
+            onClick={addPlusOne}
+            className="flex items-center gap-2 text-sm font-medium transition-all hover:opacity-80"
+            style={{ color: 'var(--gold-dark)' }}
+          >
+            + Agregar un +1 (sin nombre)
+          </button>
+        </div>
 
         <div className="text-xs p-3 rounded-lg" style={{ background: 'var(--cream)', color: 'var(--brown-mid)' }}>
           💡 <strong>Regla de niños:</strong> 2 menores de 8 años cuentan como 1 lugar. 1 niño solo cuenta como 1 adulto.

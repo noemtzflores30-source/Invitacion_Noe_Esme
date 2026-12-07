@@ -39,5 +39,6 @@ async function getStats() {
 
 export default async function DashboardPage() {
   const { stats, invitations } = await getStats()
-  return <DashboardClient stats={stats} invitations={invitations} />
+  const config = await prisma.eventConfig.findUnique({ where: { id: 'main' } })
+  return <DashboardClient stats={stats} invitations={invitations} useV1Design={config?.useV1Design} />
 }

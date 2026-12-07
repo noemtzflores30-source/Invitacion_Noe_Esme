@@ -10,5 +10,6 @@ export default async function GuestsPage() {
     include: { persons: true },
     orderBy: { createdAt: 'desc' },
   })
-  return <GuestsListClient invitations={invitations} />
+  const config = await prisma.eventConfig.findUnique({ where: { id: 'main' } })
+  return <GuestsListClient invitations={invitations} useV1Design={config?.useV1Design} />
 }

@@ -51,6 +51,8 @@ model EventConfig {
   bankAccountInfo               String   @default("")
   sharedAlbumUrl                String   @default("")
   countdownQuoteText           String   @default("Queremos que nuestro amor sea la historia que escribamos todos los días de nuestra vida.")
+  useV1Design                  Boolean  @default(false)
+  backgroundMusicUrl           String   @default("")
   updatedAt                   DateTime @updatedAt
 }
 
@@ -75,6 +77,7 @@ model InvitedPerson {
   invitation      Invitation       @relation(fields: [invitationId], references: [id], onDelete: Cascade)
   name            String
   isChild         Boolean          @default(false)
+  isPlusOne       Boolean          @default(false)
   status          String           @default("PENDING")
   rejectionReason String?
   createdAt       DateTime         @default(now())

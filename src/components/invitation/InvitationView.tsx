@@ -8,6 +8,7 @@ interface Person {
   id: string
   name: string
   isChild: boolean
+  isPlusOne?: boolean
   status: string
 }
 
@@ -56,6 +57,7 @@ interface Config {
   noticeTitle: string
   noticeText: string
   deadlineInvalidationMessage: string
+  backgroundMusicUrl?: string
 }
 
 // Dedicated typeface for standalone date displays and the countdown —
@@ -207,7 +209,43 @@ export default function InvitationView({
       )}
 
       <Footer eventDate={eventDate} />
+
+      {config?.backgroundMusicUrl && <MusicPlayer url={config.backgroundMusicUrl} />}
     </div>
+  )
+}
+
+function MusicPlayer({ url }: { url: string }) {
+  const [playing, setPlaying] = useState(false)
+  const [audioEl, setAudioEl] = useState<HTMLAudioElement | null>(null)
+
+  function toggle() {
+    if (!audioEl) return
+    if (playing) {
+      audioEl.pause()
+    } else {
+      audioEl.play().catch(() => {})
+    }
+    setPlaying(!playing)
+  }
+
+  return (
+    <>
+      <audio ref={setAudioEl} src={url} loop />
+      <button
+        onClick={toggle}
+        aria-label={playing ? 'Pausar música' : 'Reproducir música'}
+        style={{
+          position: 'fixed', bottom: 22, right: 22, zIndex: 50,
+          width: 52, height: 52, borderRadius: '50%',
+          background: c.accent, color: c.footerText, border: 'none',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 20, cursor: 'pointer', boxShadow: '0 6px 18px rgba(0,0,0,0.25)',
+        }}
+      >
+        {playing ? '❚❚' : '♪'}
+      </button>
+    </>
   )
 }
 
@@ -370,7 +408,9 @@ function Invitados({ invitation }: { invitation: InvitationData }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {sortAdultsFirst(invitation.persons).map(p => (
               <div key={p.id} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 16, padding: '15px 0', borderBottom: `1px solid ${c.borderFaint}` }}>
-                <span style={{ fontSize: 'clamp(22px,4vw,28px)', fontWeight: 400, color: c.text }}>{p.name}</span>
+                <span style={{ fontSize: 'clamp(22px,4vw,28px)', fontWeight: 400, color: c.text, fontStyle: p.isPlusOne && !p.name ? 'italic' : 'normal' }}>
+                  {p.isPlusOne && !p.name ? 'Tu acompañante (+1)' : p.name}
+                </span>
               </div>
             ))}
           </div>

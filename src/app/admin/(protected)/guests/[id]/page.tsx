@@ -48,5 +48,14 @@ export default async function GuestDetailPage({
   const data = await getData(id)
   if (!data) notFound()
 
-  return <GuestDetailClient invitation={data.invitation} availableSlots={data.available} statusFilter={status} />
+  const config = await prisma.eventConfig.findUnique({ where: { id: 'main' } })
+
+  return (
+    <GuestDetailClient
+      invitation={data.invitation}
+      availableSlots={data.available}
+      statusFilter={status}
+      useV1Design={config?.useV1Design}
+    />
+  )
 }

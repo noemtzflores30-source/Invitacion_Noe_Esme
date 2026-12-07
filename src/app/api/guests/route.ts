@@ -64,9 +64,10 @@ export async function POST(request: NextRequest) {
       deadlineType: deadlineType || 'PRIMARY',
       notes,
       persons: {
-        create: persons.map((p: { name: string; isChild: boolean }) => ({
-          name: p.name,
+        create: persons.map((p: { name: string; isChild: boolean; isPlusOne?: boolean }) => ({
+          name: p.name || '',
           isChild: p.isChild || false,
+          isPlusOne: !!p.isPlusOne,
         })),
       },
     },

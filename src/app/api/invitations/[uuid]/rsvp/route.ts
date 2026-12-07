@@ -6,7 +6,7 @@ export async function POST(
   { params }: { params: Promise<{ uuid: string }> }
 ) {
   const { uuid } = await params
-  const { confirmedPersonIds, message } = await request.json()
+  const { confirmedPersonIds, message, companionNames } = await request.json()
 
   const invitation = await prisma.invitation.findUnique({
     where: { id: uuid },
@@ -31,6 +31,18 @@ export async function POST(
   }
 
   const confirmedSet = new Set(confirmedPersonIds as string[])
+  const names: Record<string, string> = companionNames || {}
+
+  // Un "+1" confirmado necesita un nombre — ya sea el que mandó el invitado
+  // ahora, o el que ya se había guardado en un envío anterior.
+  const missingCompanionName = invitation.persons.some(p => {
+    if (!p.isPlusOne || !confirmedSet.has(p.id)) return false
+    const name = (names[p.id] ?? p.name).trim()
+    return !name
+  })
+  if (missingCompanionName) {
+    return NextResponse.json({ error: 'Falta el nombre del acompañante (+1)' }, { status: 400 })
+  }
 
   await Promise.all(
     invitation.persons.map(p =>
@@ -39,6 +51,9 @@ export async function POST(
         data: {
           status: confirmedSet.has(p.id) ? 'CONFIRMED' : 'REJECTED',
           rejectionReason: confirmedSet.has(p.id) ? null : 'Declinó asistir',
+          ...(p.isPlusOne && typeof names[p.id] === 'string' && names[p.id].trim()
+            ? { name: names[p.id].trim() }
+            : {}),
         },
       })
     )

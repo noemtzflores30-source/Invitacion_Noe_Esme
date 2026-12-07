@@ -9,6 +9,7 @@ interface Person {
   id: string
   name: string
   isChild: boolean
+  isPlusOne?: boolean
   status: string
 }
 
@@ -52,6 +53,9 @@ export default function RSVPSection({
 
   const persons = sortAdultsFirst(invitation.persons)
   const multiPerson = persons.length > 1
+  const [companionNames, setCompanionNames] = useState<Record<string, string>>(
+    () => Object.fromEntries(persons.filter(p => p.isPlusOne).map(p => [p.id, p.name]))
+  )
 
   function togglePerson(id: string) {
     setAllChecked(false)
@@ -70,13 +74,21 @@ export default function RSVPSection({
   }
 
   async function handleSubmit() {
+    const missingCompanionName = persons.some(
+      p => p.isPlusOne && selected.has(p.id) && !(companionNames[p.id] || '').trim()
+    )
+    if (missingCompanionName) {
+      setError('Escriba el nombre de su acompañante antes de enviar.')
+      return
+    }
+
     setLoading(true)
     setError('')
 
     const res = await fetch(`/api/invitations/${invitation.id}/rsvp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ confirmedPersonIds: Array.from(selected), message }),
+      body: JSON.stringify({ confirmedPersonIds: Array.from(selected), message, companionNames }),
     })
 
     if (res.ok) {
@@ -167,42 +179,68 @@ export default function RSVPSection({
             {persons.map(p => {
               const isSelected = selected.has(p.id)
               return (
-                <button
+                <div
                   key={p.id}
-                  onClick={() => togglePerson(p.id)}
-                  aria-pressed={isSelected}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     gap: 16,
                     width: '100%',
-                    textAlign: 'left',
                     background: isSelected ? 'rgba(125,90,79,0.05)' : 'transparent',
-                    border: 'none',
                     borderBottom: `1px solid ${c.borderSoft}`,
                     padding: '16px 12px',
-                    cursor: 'pointer',
                     transition: 'background 0.2s ease',
                   }}
                 >
-                  {isSelected ? (
-                    <span style={{ flex: '0 0 26px', width: 26, height: 26, borderRadius: '50%', border: `1px solid ${c.accent}`, background: c.accent, color: c.footerText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>✓</span>
-                  ) : (
-                    <span style={{ flex: '0 0 26px', width: 26, height: 26, borderRadius: '50%', border: '1px solid #d4c0b0', background: '#fff' }} />
-                  )}
-                  <span
+                  <button
+                    onClick={() => togglePerson(p.id)}
+                    aria-pressed={isSelected}
                     style={{
-                      flex: 1,
-                      fontSize: 23,
-                      color: c.text,
-                      opacity: isSelected ? 1 : 0.4,
-                      filter: isSelected ? 'none' : 'grayscale(0.5)',
-                      transition: 'opacity 0.2s ease, filter 0.2s ease',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 16,
+                      flex: p.isPlusOne ? '0 0 auto' : 1,
+                      minWidth: 0,
+                      textAlign: 'left',
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                      cursor: 'pointer',
                     }}
                   >
-                    {p.name}
-                  </span>
-                </button>
+                    {isSelected ? (
+                      <span style={{ flex: '0 0 26px', width: 26, height: 26, borderRadius: '50%', border: `1px solid ${c.accent}`, background: c.accent, color: c.footerText, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>✓</span>
+                    ) : (
+                      <span style={{ flex: '0 0 26px', width: 26, height: 26, borderRadius: '50%', border: '1px solid #d4c0b0', background: '#fff' }} />
+                    )}
+                    {!p.isPlusOne && (
+                      <span
+                        style={{
+                          flex: 1,
+                          fontSize: 23,
+                          color: c.text,
+                          opacity: isSelected ? 1 : 0.4,
+                          filter: isSelected ? 'none' : 'grayscale(0.5)',
+                          transition: 'opacity 0.2s ease, filter 0.2s ease',
+                        }}
+                      >
+                        {p.name}
+                      </span>
+                    )}
+                  </button>
+                  {p.isPlusOne && (
+                    <input
+                      value={companionNames[p.id] || ''}
+                      onChange={e => setCompanionNames(prev => ({ ...prev, [p.id]: e.target.value }))}
+                      placeholder="Nombre de su acompañante (+1)"
+                      style={{
+                        flex: 1, minWidth: 0, fontFamily: "'Cormorant Garamond', serif", fontSize: 19,
+                        color: c.text, border: `1px solid ${c.border}`, background: '#fffdfb',
+                        padding: '8px 12px', outline: 'none', boxSizing: 'border-box',
+                      }}
+                    />
+                  )}
+                </div>
               )
             })}
           </div>
