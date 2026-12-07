@@ -144,11 +144,11 @@ export default function RSVPSection({
               <p style={{ fontFamily: TIMES, fontSize: 'clamp(30px,5.5vw,42px)', fontStyle: 'italic', color: c.accent, margin: '14px 0 0' }}>
                 {formatShortDate(deadline)}
               </p>
-              <p style={{ fontSize: 18, lineHeight: 1.6, color: c.mutedFaint, margin: '16px 0 0' }}>
+              <p style={{ fontSize: 18, lineHeight: 1.6, color: c.mutedFaint, margin: '16px 0 0', textAlign: 'justify' }}>
                 Le solicitamos amablemente confirmar su asistencia antes de la fecha indicada.
               </p>
               {deadlineInvalidationMessage && (
-                <p style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.6, color: c.accent, margin: '18px auto 0', maxWidth: 480 }}>
+                <p style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.6, color: c.accent, margin: '18px auto 0', maxWidth: 480, textAlign: 'justify' }}>
                   ⚠ {deadlineInvalidationMessage}
                 </p>
               )}

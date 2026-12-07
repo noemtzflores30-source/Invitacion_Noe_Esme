@@ -107,7 +107,7 @@ export default function InvitationView({
 
       <section style={{ maxWidth: 680, margin: '0 auto', padding: 'clamp(72px,14vw,104px) clamp(20px,5vw,28px) 0', textAlign: 'center' }}>
         <Divider />
-        <p style={{ fontSize: 'clamp(22px,3.6vw,30px)', lineHeight: 1.6, fontWeight: 300, fontStyle: 'italic', color: c.textBody, margin: 0 }}>
+        <p style={{ fontSize: 'clamp(22px,3.6vw,30px)', lineHeight: 1.6, fontWeight: 300, fontStyle: 'italic', color: c.textBody, margin: 0, textAlign: 'justify' }}>
           {config?.blessingText || 'Con la bendición de Dios y de nuestras familias, hemos decidido unir nuestras vidas. Será un honor contar con su presencia en este día tan especial.'}
         </p>
       </section>
@@ -166,7 +166,7 @@ export default function InvitationView({
         <section style={{ maxWidth: 640, margin: '0 auto', padding: 'clamp(64px,12vw,100px) clamp(20px,5vw,28px)', textAlign: 'center' }}>
           <div className="font-label" style={{ fontSize: 12, color: c.goldLabel }}>Con todo cariño</div>
           <h2 style={{ margin: '12px 0 0', fontWeight: 400, fontSize: 'clamp(30px,5vw,44px)', color: c.heading }}>Tu compañía es nuestro regalo</h2>
-          <p style={{ fontSize: 20, lineHeight: 1.7, fontWeight: 300, color: c.textBody, margin: '24px auto 0', maxWidth: 540 }}>{config.giftMessage}</p>
+          <p style={{ fontSize: 20, lineHeight: 1.7, fontWeight: 300, color: c.textBody, margin: '24px auto 0', maxWidth: 540, textAlign: 'justify' }}>{config.giftMessage}</p>
         </section>
       )}
 
@@ -520,7 +520,7 @@ function Vestimenta({ config }: { config: Config }) {
         <div className="font-label" style={{ fontSize: 12, color: c.goldLabel }}>Código de vestimenta</div>
         <h2 style={{ margin: '14px 0 0', fontWeight: 300, fontSize: 'clamp(38px,7vw,60px)', fontStyle: 'italic', color: c.accent }}>{config.dressCode}</h2>
         {config.dressCodeDetail && (
-          <p style={{ fontSize: 21, lineHeight: 1.6, fontWeight: 300, color: c.textBody, margin: '26px 0 0' }}>{config.dressCodeDetail}</p>
+          <p style={{ fontSize: 21, lineHeight: 1.6, fontWeight: 300, color: c.textBody, margin: '26px 0 0', textAlign: 'justify' }}>{config.dressCodeDetail}</p>
         )}
 
         {config.prohibitedColors.length > 0 && (

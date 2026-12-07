@@ -167,7 +167,7 @@ export default function InvitationViewV2({
       {config?.formalInviteText && (
         <Reveal>
           <section style={{ background: v2.ivory, padding: 'clamp(40px,8vw,64px) 24px' }}>
-            <p style={{ maxWidth: 480, margin: '0 auto', fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(17px,2.6vw,20px)', lineHeight: 1.9, color: v2.inkSoft, textAlign: 'center' }}>
+            <p style={{ maxWidth: 480, margin: '0 auto', fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(17px,2.6vw,20px)', lineHeight: 1.9, color: v2.inkSoft, textAlign: 'justify' }}>
               {config.formalInviteText}
             </p>
           </section>
@@ -423,7 +423,7 @@ function Countdown({ eventDate, ceremonyTime, quoteText }: { eventDate: string; 
   return (
     <section style={{ background: v2.ivory, padding: 'clamp(48px,10vw,76px) 24px clamp(56px,11vw,88px)', textAlign: 'center' }}>
       <h2 style={{ margin: '0 0 28px', fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(34px,7vw,46px)', color: v2.oliveDark }}>Faltan</h2>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 'clamp(20px,6vw,48px)', padding: 'clamp(18px,4vw,28px) 0', maxWidth: 460, margin: '0 auto' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 'clamp(20px,6vw,48px)', padding: 'clamp(18px,4vw,28px) 0', maxWidth: 460, margin: 'clamp(20px,5vw,32px) auto' }}>
         {cells.map(u => (
           <div key={u.label}>
             <div suppressHydrationWarning style={{ fontFamily: TIMES, fontWeight: 400, fontSize: 'clamp(44px,11vw,68px)', color: v2.ink, lineHeight: 1 }}>{u.value}</div>
@@ -720,7 +720,7 @@ function Vestimenta({ config }: { config: ConfigV2 }) {
               </div>
             )}
             {bodyText && (
-              <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, lineHeight: 1.8, color: v2.inkSoft, margin: mujeres && hombres ? '28px auto 0' : '32px auto 0', maxWidth: 420, whiteSpace: 'pre-line' }}>
+              <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, lineHeight: 1.8, color: v2.inkSoft, margin: mujeres && hombres ? '28px auto 0' : '32px auto 0', maxWidth: 420, whiteSpace: 'pre-line', textAlign: 'justify' }}>
                 {bodyText}
               </p>
             )}
@@ -737,7 +737,7 @@ function Vestimenta({ config }: { config: ConfigV2 }) {
             )}
 
             {closing && (
-              <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, lineHeight: 1.8, color: v2.inkSoft, margin: '28px auto 0', maxWidth: 420, whiteSpace: 'pre-line' }}>
+              <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, lineHeight: 1.8, color: v2.inkSoft, margin: '28px auto 0', maxWidth: 420, whiteSpace: 'pre-line', textAlign: 'justify' }}>
                 {closing}
               </p>
             )}
@@ -768,7 +768,7 @@ function AdultsOnly({ text }: { text: string }) {
       <div style={{ maxWidth: 440, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(34px,7vw,46px) clamp(24px,5vw,36px)', textAlign: 'center' }}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}><WaxSeal size={52} /></div>
         <h3 style={{ margin: 0, fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(26px,5.5vw,32px)', color: v2.oliveDark }}>Solo Adultos</h3>
-        <p style={{ fontFamily: SANS, fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0' }}>{text}</p>
+        <p style={{ fontFamily: SANS, fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0', textAlign: 'justify' }}>{text}</p>
       </div>
     </section>
   )
@@ -780,7 +780,7 @@ function VenueCare({ title, text }: { title?: string; text: string }) {
       <div style={{ maxWidth: 440, margin: '0 auto', background: v2.cardBg, borderRadius: 4, boxShadow: v2.shadow, padding: 'clamp(34px,7vw,46px) clamp(24px,5vw,36px)', textAlign: 'center' }}>
         <div style={{ fontFamily: SANS, fontSize: 10, letterSpacing: '0.2em', textTransform: 'uppercase', color: v2.gold, marginBottom: 14 }}>Aviso importante</div>
         <h3 style={{ margin: 0, fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(26px,5.5vw,32px)', color: v2.oliveDark }}>{title || 'Cuidado del recinto'}</h3>
-        <p style={{ fontFamily: SANS, fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0' }}>{text}</p>
+        <p style={{ fontFamily: SANS, fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0', textAlign: 'justify' }}>{text}</p>
       </div>
     </section>
   )
@@ -791,7 +791,7 @@ function Gifts({ config }: { config: ConfigV2 }) {
     <section style={{ background: v2.ivory, padding: 'clamp(56px,11vw,88px) 20px', textAlign: 'center' }}>
       <h2 style={{ margin: 0, fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(32px,7vw,44px)', color: v2.oliveDark }}>Sugerencia de Regalos</h2>
       {config.giftMessage && (
-        <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, lineHeight: 1.8, color: v2.inkSoft, margin: '18px auto 0', maxWidth: 420 }}>{config.giftMessage}</p>
+        <p style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 16, lineHeight: 1.8, color: v2.inkSoft, margin: '18px auto 0', maxWidth: 420, textAlign: 'justify' }}>{config.giftMessage}</p>
       )}
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: 20, marginTop: 36, flexWrap: 'wrap' }}>

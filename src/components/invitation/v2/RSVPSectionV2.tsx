@@ -143,7 +143,7 @@ export default function RSVPSectionV2({
         <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, fontSize: 'clamp(38px,7.5vw,54px)', color: v2.oliveDark, margin: 0, letterSpacing: '0.01em' }}>
           Confirma tu Asistencia
         </h2>
-        <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0' }}>
+        <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '18px 0 0', textAlign: 'justify' }}>
           {hasResponded
             ? 'Puedes modificar tu respuesta las veces que quieras antes de la fecha límite.'
             : 'Nos encantaría contar con tu presencia. Ayúdanos a organizar todo con cariño confirmando antes de la fecha indicada.'}
@@ -154,7 +154,7 @@ export default function RSVPSectionV2({
           </p>
         )}
         {deadline && deadlineInvalidationMessage && (
-          <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '14px auto 0', maxWidth: 420 }}>
+          <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '14px auto 0', maxWidth: 420, textAlign: 'justify' }}>
             {deadlineInvalidationMessage}
           </p>
         )}
