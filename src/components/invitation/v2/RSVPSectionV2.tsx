@@ -246,8 +246,9 @@ export default function RSVPSectionV2({
                         placeholder="Nombre de tu acompañante (+1)"
                         style={{
                           flex: 1, minWidth: 0, fontFamily: "'Cormorant Garamond', serif", fontSize: 16,
-                          color: v2.ink, border: `1px solid ${v2.border}`, borderRadius: 3, background: '#fff',
-                          padding: '0 0 6px 0', outline: 'none',
+                          color: v2.ink, border: 'none', borderBottom: `1px solid ${isSelected ? v2.olive : '#cfc9b8'}`,
+                          borderRadius: 0, background: 'transparent',
+                          padding: '0 0 4px', outline: 'none',
                         }}
                       />
                     )}
