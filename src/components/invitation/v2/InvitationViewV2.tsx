@@ -5,7 +5,7 @@ import { formatShortDate, isDeadlinePassed, sortAdultsFirst } from '@/lib/utils'
 import RSVPSectionV2 from './RSVPSectionV2'
 import {
   IconChurch, IconRings, IconGlasses, IconDinner, IconParty,
-  IconHome, IconGift, IconCamera, IconBranch, IconHeart, WaxSeal,
+  IconHome, IconGift, IconCamera, IconBranch, WaxSeal,
 } from './icons'
 
 interface Person {
@@ -412,12 +412,12 @@ function Countdown({ eventDate, ceremonyTime, quoteText }: { eventDate: string; 
   ]
 
   return (
-    <section style={{ background: v2.ivory, padding: '0 24px clamp(56px,11vw,88px)', textAlign: 'center' }}>
+    <section style={{ background: v2.ivory, padding: 'clamp(48px,10vw,76px) 24px clamp(56px,11vw,88px)', textAlign: 'center' }}>
       <h2 style={{ margin: '0 0 28px', fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(34px,7vw,46px)', color: v2.oliveDark }}>Faltan</h2>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 'clamp(16px,5vw,36px)', borderTop: `1px solid ${v2.border}`, borderBottom: `1px solid ${v2.border}`, padding: 'clamp(18px,4vw,28px) 0', maxWidth: 420, margin: '0 auto' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 'clamp(20px,6vw,48px)', padding: 'clamp(18px,4vw,28px) 0', maxWidth: 460, margin: '0 auto' }}>
         {cells.map(u => (
           <div key={u.label}>
-            <div suppressHydrationWarning style={{ fontFamily: TIMES, fontWeight: 400, fontSize: 'clamp(34px,8.5vw,52px)', color: v2.ink, lineHeight: 1 }}>{u.value}</div>
+            <div suppressHydrationWarning style={{ fontFamily: TIMES, fontWeight: 400, fontSize: 'clamp(44px,11vw,68px)', color: v2.ink, lineHeight: 1 }}>{u.value}</div>
             <div style={{ fontFamily: SANS, fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: v2.oliveSoft, marginTop: 8 }}>{u.label}</div>
           </div>
         ))}
@@ -488,9 +488,9 @@ function CeremoniaRecepcion({
   return (
     <section style={{ position: 'relative', height: 'clamp(440px,60vw,620px)', overflow: 'hidden' }}>
       {hasPhoto && (
-        <div aria-hidden className="v2-hero-backdrop" style={{ backgroundImage: `url(${photoSrc})` }} />
+        <div aria-hidden className="v2-venue-backdrop" style={{ backgroundImage: `url(${photoSrc})` }} />
       )}
-      <div className={hasPhoto ? 'v2-hero-frame' : 'v2-hero-frame v2-hero-frame--full'}>
+      <div className={hasPhoto ? 'v2-venue-frame' : 'v2-hero-frame v2-hero-frame--full'}>
         {hasPhoto ? (
           <img src={photoSrc} alt="" className="v2-hero-photo" />
         ) : (
@@ -597,9 +597,9 @@ function iconForEvent(label: string) {
 }
 
 function Itinerario({ items }: { items: ItineraryItem[] }) {
-  // Timeline en zigzag: por cada evento, el ícono va de un lado de la línea
-  // central y el título+hora del otro, alternando el lado en cada fila (como
-  // en la referencia), con un corazón como marcador. Sin leyendas/notas.
+  // Timeline fijo: el ícono/foto de cada evento siempre va a la izquierda de
+  // la línea central y el título+hora siempre a la derecha, marcados con un
+  // círculo liso color vino (sin alternar lados, sin leyendas/notas).
   return (
     <section style={{ background: v2.ivory, padding: 'clamp(56px,11vw,88px) 20px' }}>
       <div style={{ textAlign: 'center', marginBottom: 48 }}>
@@ -609,9 +609,8 @@ function Itinerario({ items }: { items: ItineraryItem[] }) {
         <div style={{ position: 'absolute', left: '50%', top: 8, bottom: 8, width: 1, background: v2.oliveSoft, transform: 'translateX(-50%)' }} />
         {items.map((it, i) => {
           const Icon = iconForEvent(it.event)
-          const iconOnLeft = i % 2 === 0
           const label = (
-            <div style={{ textAlign: iconOnLeft ? 'left' : 'right' }}>
+            <div style={{ textAlign: 'left' }}>
               <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 'clamp(19px,4.6vw,23px)', color: v2.ink, lineHeight: 1.3 }}>{it.event}</div>
               <div style={{ fontFamily: TIMES, fontSize: 17, color: v2.inkSoft, marginTop: 6 }}>{it.time}</div>
             </div>
@@ -630,21 +629,16 @@ function Itinerario({ items }: { items: ItineraryItem[] }) {
           return (
             <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', padding: 'clamp(22px,5vw,30px) 0' }}>
               <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end', paddingRight: 22 }}>
-                {iconOnLeft ? icon : label}
+                {icon}
               </div>
-              <div style={{ flex: '0 0 auto', width: 22, height: 22, borderRadius: '50%', background: v2.ivory, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
-                <IconHeart size={16} color={v2.oliveDark} />
-              </div>
+              <div style={{ flex: '0 0 auto', width: 18, height: 18, borderRadius: '50%', background: v2.oliveDark, zIndex: 1 }} />
               <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-start', paddingLeft: 22 }}>
-                {iconOnLeft ? label : icon}
+                {label}
               </div>
             </div>
           )
         })}
       </div>
-      <p style={{ textAlign: 'center', fontFamily: SERIF, fontStyle: 'italic', fontSize: 15, color: v2.inkSoft, margin: '44px auto 0', maxWidth: 360 }}>
-        Lo más importante del día es su presencia.
-      </p>
     </section>
   )
 }
@@ -668,23 +662,17 @@ function GaleriaV2({ images }: { images: string[] }) {
       <div style={{ textAlign: 'center', marginBottom: 32 }}>
         <h2 style={{ margin: 0, fontFamily: SCRIPT, fontWeight: 400, fontSize: 'clamp(32px,7vw,44px)', color: v2.oliveDark }}>Galería</h2>
       </div>
-      <div style={{ maxWidth: 525, margin: '0 auto', position: 'relative', aspectRatio: '4/5', overflow: 'hidden', borderRadius: 18, background: v2.ivorySoft }}>
+      <div style={{ maxWidth: 525, margin: '0 auto', position: 'relative', height: 'clamp(420px,58vw,560px)', overflow: 'hidden', borderRadius: 18, background: v2.ivorySoft }}>
         {images.map((src, i) => (
-          <img
+          <div
             key={i}
-            src={src}
-            alt=""
-            loading="lazy"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              opacity: i === index ? 1 : 0,
-              transition: 'opacity 1.2s ease',
-            }}
-          />
+            style={{ position: 'absolute', inset: 0, opacity: i === index ? 1 : 0, transition: 'opacity 1.2s ease' }}
+          >
+            <div aria-hidden className="v2-hero-backdrop" style={{ backgroundImage: `url(${src})` }} />
+            <div className="v2-hero-frame">
+              <img src={src} alt="" loading="lazy" className="v2-hero-photo" />
+            </div>
+          </div>
         ))}
       </div>
     </section>

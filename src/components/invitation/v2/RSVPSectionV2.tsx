@@ -137,7 +137,7 @@ export default function RSVPSectionV2({
   return (
     <section style={{ background: v2.ivory, padding: 'clamp(28px,6vw,44px) 20px clamp(70px,13vw,110px)' }}>
       <div style={{ maxWidth: 480, margin: '0 auto', textAlign: 'center' }}>
-        <div style={{ fontFamily: "'Jost', sans-serif", fontWeight: 400, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', color: v2.gold, marginBottom: 14 }}>
+        <div style={{ fontFamily: "'Jost', sans-serif", fontWeight: 400, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', color: v2.inkSoft, marginBottom: 14 }}>
           Por favor
         </div>
         <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontWeight: 600, fontSize: 'clamp(38px,7.5vw,54px)', color: v2.oliveDark, margin: 0, letterSpacing: '0.01em' }}>
@@ -154,8 +154,8 @@ export default function RSVPSectionV2({
           </p>
         )}
         {deadline && deadlineInvalidationMessage && (
-          <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 500, fontSize: 13, lineHeight: 1.6, color: v2.oliveDark, margin: '14px auto 0', maxWidth: 420 }}>
-            ⚠ {deadlineInvalidationMessage}
+          <p style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 14, lineHeight: 1.8, color: v2.inkSoft, margin: '14px auto 0', maxWidth: 420 }}>
+            {deadlineInvalidationMessage}
           </p>
         )}
       </div>
@@ -220,7 +220,7 @@ export default function RSVPSectionV2({
                       onClick={() => togglePerson(p.id)}
                       aria-pressed={isSelected}
                       style={{
-                        display: 'flex', alignItems: 'center', gap: 12, flex: p.isPlusOne ? '0 0 auto' : 1, minWidth: 0, textAlign: 'left',
+                        display: 'flex', alignItems: 'center', gap: 0, flex: p.isPlusOne ? '0 0 auto' : 1, minWidth: 0, textAlign: 'left',
                         background: 'transparent', border: 'none', padding: 0, cursor: 'pointer',
                       }}
                     >
@@ -233,7 +233,7 @@ export default function RSVPSectionV2({
                         {isSelected ? '✓' : ''}
                       </span>
                       {!p.isPlusOne && (
-                        <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: v2.ink, opacity: isSelected ? 1 : 0.45 }}>
+                        <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 17, color: v2.ink, opacity: isSelected ? 1 : 0.45, marginLeft: 12 }}>
                           {p.name}
                         </span>
                       )}
@@ -247,7 +247,7 @@ export default function RSVPSectionV2({
                         style={{
                           flex: 1, minWidth: 0, fontFamily: "'Cormorant Garamond', serif", fontSize: 16,
                           color: v2.ink, border: `1px solid ${v2.border}`, borderRadius: 3, background: '#fff',
-                          padding: '7px 10px', outline: 'none',
+                          padding: '0 0 6px 0', outline: 'none',
                         }}
                       />
                     )}
