@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { MAX_GUESTS, countPersonSlots, countConfirmedSlots } from '@/lib/utils'
+import { MAX_GUESTS, countConfirmedSlots, countPersonSlots } from '@/lib/utils'
 import DashboardClient from '@/components/admin/DashboardClient'
 
 // Always fetch fresh data — this page reads live DB state, must never be
@@ -12,14 +12,13 @@ async function getStats() {
     orderBy: { createdAt: 'desc' },
   })
 
-  let confirmedSlots = 0
-  let pendingSlots = 0
-
-  for (const inv of invitations) {
-    confirmedSlots += countConfirmedSlots(inv.persons)
-    const pending = inv.persons.filter(p => p.status === 'PENDING')
-    pendingSlots += countPersonSlots(pending)
-  }
+  // Los niños son 2x1 a nivel global (todas las invitaciones juntas), no por
+  // invitación — dos niños de invitaciones distintas sí forman una pareja.
+  // Por eso hay que juntar primero a todas las personas y redondear una sola
+  // vez, en vez de sumar un countXSlots ya redondeado invitación por invitación.
+  const allPersons = invitations.flatMap(inv => inv.persons)
+  const confirmedSlots = countConfirmedSlots(allPersons)
+  const pendingSlots = countPersonSlots(allPersons.filter(p => p.status === 'PENDING'))
 
   const usedSlots = confirmedSlots + pendingSlots
   const available = Math.max(0, MAX_GUESTS - usedSlots)

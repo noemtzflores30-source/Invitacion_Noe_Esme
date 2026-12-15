@@ -7,24 +7,23 @@ export async function GET() {
     include: { persons: true },
   })
 
-  let confirmedSlots = 0
-  let pendingSlots = 0
   let rejectedCount = 0
   let acceptedCount = 0
   let pendingCount = 0
 
   for (const inv of invitations) {
-    const nonRejected = inv.persons.filter(p => p.status !== 'REJECTED')
-    const confirmed = inv.persons.filter(p => p.status === 'CONFIRMED')
-    const pending = inv.persons.filter(p => p.status === 'PENDING')
-
     if (inv.status === 'ACCEPTED') acceptedCount++
     else if (inv.status === 'REJECTED') rejectedCount++
     else pendingCount++
-
-    confirmedSlots += countConfirmedSlots(inv.persons)
-    pendingSlots += countPersonSlots(pending.map(p => ({ ...p, status: undefined })))
   }
+
+  // Los niños son 2x1 a nivel global (todas las invitaciones juntas), no por
+  // invitación — dos niños de invitaciones distintas sí forman una pareja.
+  // Por eso hay que juntar primero a todas las personas y redondear una sola
+  // vez, en vez de sumar un countXSlots ya redondeado invitación por invitación.
+  const allPersons = invitations.flatMap(inv => inv.persons)
+  const confirmedSlots = countConfirmedSlots(allPersons)
+  const pendingSlots = countPersonSlots(allPersons.filter(p => p.status === 'PENDING'))
 
   const usedSlots = confirmedSlots + pendingSlots
   const available = MAX_GUESTS - usedSlots
