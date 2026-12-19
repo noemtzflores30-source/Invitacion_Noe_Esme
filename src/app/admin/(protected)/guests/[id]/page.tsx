@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
-import { MAX_GUESTS, countPersonSlots } from '@/lib/utils'
+import { MAX_GUESTS } from '@/lib/utils'
 import GuestDetailClient from '@/components/admin/GuestDetailClient'
 
 // Always fetch fresh data — this page reads live DB state, must never be
@@ -55,7 +55,7 @@ export default async function GuestDetailPage({
       invitation={data.invitation}
       availableSlots={data.available}
       statusFilter={status}
-      useV1Design={config?.useV1Design}
+      guestMessageTemplate={config?.guestMessageTemplate}
     />
   )
 }

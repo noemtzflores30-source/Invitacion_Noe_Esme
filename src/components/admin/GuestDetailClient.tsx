@@ -44,12 +44,12 @@ export default function GuestDetailClient({
   invitation,
   availableSlots,
   statusFilter,
-  useV1Design,
+  guestMessageTemplate,
 }: {
   invitation: Invitation
   availableSlots: number
   statusFilter?: string
-  useV1Design?: boolean
+  guestMessageTemplate?: string
 }) {
   const router = useRouter()
   const [titularName, setTitularName] = useState(invitation.titularName)
@@ -65,6 +65,10 @@ export default function GuestDetailClient({
   const [deleting, setDeleting] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<Person | null>(null)
   const [deletingPerson, setDeletingPerson] = useState(false)
+  const [messageCopied, setMessageCopied] = useState(false)
+  const [customMessage, setCustomMessage] = useState<string | null>(null)
+  const [showMessageModal, setShowMessageModal] = useState(false)
+  const [origin] = useState(() => typeof window !== 'undefined' ? window.location.origin : '')
 
   const isNew = (p: { id: string }) => p.id.startsWith('temp-')
   const realPersons = persons.filter(p => !isNew(p))
@@ -184,7 +188,22 @@ export default function GuestDetailClient({
 
   const isValidFilter = statusFilter === 'CONFIRMED' || statusFilter === 'PENDING' || statusFilter === 'REJECTED'
   const displayedPersons = isValidFilter ? persons.filter(p => p.status === statusFilter) : persons
-  const altViewHref = useV1Design ? `/invite/${invitation.id}/v2` : `/invite/${invitation.id}/v1`
+
+  const messageTemplate = customMessage ?? guestMessageTemplate ?? ''
+  const personalizedLink = `${origin}/invite/${invitation.id}`
+  const filledMessage = messageTemplate
+    .replace(/{nombre}/g, titularName)
+    .replace(/{link}/g, personalizedLink)
+
+  async function handleCopyMessage() {
+    try {
+      await navigator.clipboard.writeText(filledMessage)
+      setMessageCopied(true)
+      setTimeout(() => setMessageCopied(false), 2000)
+    } catch {
+      setError('No se pudo copiar el mensaje. Selecciónalo y cópialo manualmente.')
+    }
+  }
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -216,14 +235,13 @@ export default function GuestDetailClient({
           >
             Ver invitación ↗
           </Link>
-          <Link
-            href={altViewHref}
-            target="_blank"
+          <button
+            onClick={() => setShowMessageModal(true)}
             className="px-4 py-2 rounded-lg text-sm font-medium hover:opacity-80 transition-all whitespace-nowrap"
-            style={{ background: 'var(--sage-light)', color: 'var(--brown-dark)' }}
+            style={{ background: 'var(--cream-dark)', color: 'var(--brown-dark)' }}
           >
-            Vista alterna ↗
-          </Link>
+            Mensaje
+          </button>
         </div>
       </div>
 
@@ -482,6 +500,50 @@ export default function GuestDetailClient({
                 style={{ background: '#dc2626' }}
               >
                 {deletingPerson ? 'Eliminando...' : 'Eliminar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showMessageModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.45)' }}>
+          <div className="bg-white rounded-2xl p-6 max-w-lg w-full space-y-4" style={{ border: '1px solid var(--border)' }}>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Mensaje para el invitado</h3>
+              <button
+                onClick={() => setShowMessageModal(false)}
+                className="text-sm hover:opacity-70 transition-opacity"
+                style={{ color: 'var(--brown-mid)', background: 'transparent', border: 'none', cursor: 'pointer' }}
+              >
+                ✕
+              </button>
+            </div>
+            <textarea
+              suppressHydrationWarning
+              value={filledMessage}
+              onChange={e => setCustomMessage(e.target.value)}
+              rows={6}
+              className="w-full px-4 py-2.5 rounded-lg text-sm outline-none resize-none"
+              style={{ background: 'var(--cream)', border: '1px solid var(--gold-light)', color: 'var(--brown-dark)' }}
+            />
+            <p className="text-xs" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+              Puedes editarlo libremente antes de copiarlo. La plantilla general se define en Configuración.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowMessageModal(false)}
+                className="flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all hover:opacity-80"
+                style={{ background: 'var(--cream-dark)', color: 'var(--brown-mid)' }}
+              >
+                Cerrar
+              </button>
+              <button
+                onClick={handleCopyMessage}
+                className="flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all hover:opacity-90"
+                style={{ background: messageCopied ? '#16a34a' : 'var(--gold-dark)', color: '#fff' }}
+              >
+                {messageCopied ? '✓ Copiado' : 'Copiar mensaje'}
               </button>
             </div>
           </div>

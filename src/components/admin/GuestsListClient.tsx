@@ -15,6 +15,7 @@ interface Invitation {
   titularName: string
   invitedBy: string
   status: string
+  createdAt: string | Date
   persons: Person[]
 }
 
@@ -27,10 +28,11 @@ const PERSON_STATUS_BY_FILTER: Record<string, string> = {
   REJECTED: 'REJECTED',
 }
 
-export default function GuestsListClient({ invitations, useV1Design }: { invitations: Invitation[]; useV1Design?: boolean }) {
+export default function GuestsListClient({ invitations }: { invitations: Invitation[] }) {
   const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState('ALL')
   const [filterInvitedBy, setFilterInvitedBy] = useState('ALL')
+  const [sortOrder, setSortOrder] = useState<'current' | 'createdAsc'>('current')
 
   const personStatus = PERSON_STATUS_BY_FILTER[filterStatus] || null
 
@@ -42,6 +44,10 @@ export default function GuestsListClient({ invitations, useV1Design }: { invitat
     const matchInvitedBy = filterInvitedBy === 'ALL' || inv.invitedBy === filterInvitedBy
     return matchSearch && matchStatus && matchInvitedBy
   })
+
+  const sorted = sortOrder === 'createdAsc'
+    ? [...filtered].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+    : filtered
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -92,6 +98,15 @@ export default function GuestsListClient({ invitations, useV1Design }: { invitat
           <option value="NOE">Invitados de Noe</option>
           <option value="ESME">Invitados de Esme</option>
         </select>
+        <select
+          value={sortOrder}
+          onChange={e => setSortOrder(e.target.value as 'current' | 'createdAsc')}
+          className="px-4 py-2 rounded-lg text-sm outline-none"
+          style={{ background: 'var(--cream)', border: '1px solid var(--gold-light)', color: 'var(--brown-dark)' }}
+        >
+          <option value="current">Orden actual</option>
+          <option value="createdAsc">Orden de creación</option>
+        </select>
       </div>
 
       {/* Table */}
@@ -113,7 +128,7 @@ export default function GuestsListClient({ invitations, useV1Design }: { invitat
               </tr>
             </thead>
             <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
-              {filtered.map(inv => {
+              {sorted.map(inv => {
                   const total = inv.persons.length
                   const matchCount = personStatus === null
                     ? inv.persons.filter(p => p.status === 'CONFIRMED').length
@@ -160,14 +175,6 @@ export default function GuestsListClient({ invitations, useV1Design }: { invitat
                             style={{ background: 'var(--gold-light)', color: 'var(--brown-dark)' }}
                           >
                             Invitación ↗
-                          </Link>
-                          <Link
-                            href={useV1Design ? `/invite/${inv.id}/v2` : `/invite/${inv.id}/v1`}
-                            target="_blank"
-                            className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
-                            style={{ background: 'var(--sage-light)', color: 'var(--brown-dark)' }}
-                          >
-                            Vista alterna ↗
                           </Link>
                         </div>
                       </td>

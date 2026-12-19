@@ -42,11 +42,9 @@ const PERSON_STATUS_BY_FILTER: Record<'ACCEPTED' | 'PENDING' | 'REJECTED', strin
 export default function DashboardClient({
   stats,
   invitations,
-  useV1Design,
 }: {
   stats: Stats
   invitations: Invitation[]
-  useV1Design?: boolean
 }) {
   const [filter, setFilter] = useState<'ALL' | 'ACCEPTED' | 'PENDING' | 'REJECTED'>('ALL')
 
@@ -207,14 +205,6 @@ export default function DashboardClient({
                       style={{ background: 'var(--gold-light)', color: 'var(--brown-dark)' }}
                     >
                       Ver invitación ↗
-                    </Link>
-                    <Link
-                      href={useV1Design ? `/invite/${inv.id}/v2` : `/invite/${inv.id}/v1`}
-                      target="_blank"
-                      className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80 whitespace-nowrap"
-                      style={{ background: 'var(--sage-light)', color: 'var(--brown-dark)' }}
-                    >
-                      Vista alterna ↗
                     </Link>
                   </div>
                 </div>

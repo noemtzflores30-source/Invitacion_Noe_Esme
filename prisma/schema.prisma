@@ -54,6 +54,7 @@ model EventConfig {
   countdownQuoteText           String   @default("Queremos que nuestro amor sea la historia que escribamos todos los días de nuestra vida.")
   useV1Design                  Boolean  @default(false)
   backgroundMusicUrl           String   @default("")
+  guestMessageTemplate         String   @default("¡Hola {nombre}! 🎉 Con mucho cariño te invitamos a nuestra boda, Esmeralda & Noe, el 30 de enero de 2027. Aquí está tu invitación personalizada: {link}. ¡Esperamos contar con tu presencia!")
   updatedAt                   DateTime @updatedAt
 }
 

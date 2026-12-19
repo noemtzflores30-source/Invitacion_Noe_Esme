@@ -56,6 +56,7 @@ interface Config {
   countdownQuoteText: string
   useV1Design: boolean
   backgroundMusicUrl: string
+  guestMessageTemplate: string
 }
 
 export default function SettingsClient({ initialConfig }: { initialConfig: Config | null }) {
@@ -99,6 +100,7 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
     countdownQuoteText: '',
     useV1Design: false,
     backgroundMusicUrl: '',
+    guestMessageTemplate: '',
   })
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -765,6 +767,25 @@ export default function SettingsClient({ initialConfig }: { initialConfig: Confi
         {config.backgroundMusicUrl && (
           <audio controls src={config.backgroundMusicUrl} className="w-full" />
         )}
+      </section>
+
+      {/* Guest message template */}
+      <section className="bg-white rounded-2xl p-6 space-y-5" style={{ border: '1px solid var(--border)' }}>
+        <div>
+          <h2 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Mensaje para invitados</h2>
+          <p className="text-xs mt-1" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+            Plantilla del mensaje para copiar y enviar (ej. por WhatsApp), disponible al final del detalle de cada invitado.
+            Usa <code>{'{nombre}'}</code> para el titular y <code>{'{link}'}</code> para su invitación personalizada.
+          </p>
+        </div>
+        <textarea
+          value={config.guestMessageTemplate}
+          onChange={e => updateField('guestMessageTemplate', e.target.value)}
+          rows={4}
+          className={inputClass + ' resize-none'}
+          style={inputStyle}
+          placeholder="¡Hola {nombre}! Te invitamos a nuestra boda. Aquí está tu invitación: {link}"
+        />
       </section>
 
       {error && <div className="p-4 rounded-lg text-sm" style={{ background: '#fef2f2', color: '#dc2626' }}>{error}</div>}
