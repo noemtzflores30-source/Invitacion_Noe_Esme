@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import Link from 'next/link'
 
+const SITE_URL = 'https://pmmd-esmeraldaynoe.com'
+
 interface Person {
   id: string
   name: string
@@ -28,11 +30,29 @@ const PERSON_STATUS_BY_FILTER: Record<string, string> = {
   REJECTED: 'REJECTED',
 }
 
-export default function GuestsListClient({ invitations }: { invitations: Invitation[] }) {
+export default function GuestsListClient({ invitations, guestMessageTemplate }: { invitations: Invitation[]; guestMessageTemplate?: string }) {
   const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState('ALL')
   const [filterInvitedBy, setFilterInvitedBy] = useState('ALL')
   const [sortOrder, setSortOrder] = useState<'current' | 'createdAsc'>('current')
+  const [messageInv, setMessageInv] = useState<Invitation | null>(null)
+  const [messageCopied, setMessageCopied] = useState(false)
+
+  const filledMessage = messageInv
+    ? (guestMessageTemplate ?? '')
+        .replace(/{nombre}/g, messageInv.titularName)
+        .replace(/{link}/g, `${SITE_URL}/invite/${messageInv.id}`)
+    : ''
+
+  async function handleCopyMessage() {
+    try {
+      await navigator.clipboard.writeText(filledMessage)
+      setMessageCopied(true)
+      setTimeout(() => setMessageCopied(false), 2000)
+    } catch {
+      // clipboard access denied — the textarea with the message is still visible to copy manually
+    }
+  }
 
   const personStatus = PERSON_STATUS_BY_FILTER[filterStatus] || null
 
@@ -176,6 +196,13 @@ export default function GuestsListClient({ invitations }: { invitations: Invitat
                           >
                             Invitación ↗
                           </Link>
+                          <button
+                            onClick={() => { setMessageInv(inv); setMessageCopied(false) }}
+                            className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                            style={{ background: 'var(--cream-dark)', color: 'var(--brown-dark)' }}
+                          >
+                            Mensaje
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -186,6 +213,49 @@ export default function GuestsListClient({ invitations }: { invitations: Invitat
         </div>
         )}
       </div>
+
+      {messageInv && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.45)' }}>
+          <div className="bg-white rounded-2xl p-6 max-w-lg w-full space-y-4" style={{ border: '1px solid var(--border)' }}>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold" style={{ color: 'var(--brown-dark)' }}>Mensaje para {messageInv.titularName}</h3>
+              <button
+                onClick={() => setMessageInv(null)}
+                className="text-sm hover:opacity-70 transition-opacity"
+                style={{ color: 'var(--brown-mid)', background: 'transparent', border: 'none', cursor: 'pointer' }}
+              >
+                ✕
+              </button>
+            </div>
+            <textarea
+              readOnly
+              value={filledMessage}
+              rows={6}
+              className="w-full px-4 py-2.5 rounded-lg text-sm outline-none resize-none"
+              style={{ background: 'var(--cream)', border: '1px solid var(--gold-light)', color: 'var(--brown-dark)' }}
+            />
+            <p className="text-xs" style={{ color: 'var(--brown-mid)', opacity: 0.7 }}>
+              Para editarlo antes de copiarlo, entra al detalle del invitado.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setMessageInv(null)}
+                className="flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all hover:opacity-80"
+                style={{ background: 'var(--cream-dark)', color: 'var(--brown-mid)' }}
+              >
+                Cerrar
+              </button>
+              <button
+                onClick={handleCopyMessage}
+                className="flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all hover:opacity-90"
+                style={{ background: messageCopied ? '#16a34a' : 'var(--gold-dark)', color: '#fff' }}
+              >
+                {messageCopied ? '✓ Copiado' : 'Copiar mensaje'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
