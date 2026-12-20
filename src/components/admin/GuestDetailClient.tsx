@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { countPersonSlots } from '@/lib/utils'
 
+const SITE_URL = 'https://pmmd-esmeraldaynoe.com'
+
 interface TableAssignment {
   table: { tableNumber: number; name?: string | null }
 }
@@ -68,7 +70,6 @@ export default function GuestDetailClient({
   const [messageCopied, setMessageCopied] = useState(false)
   const [customMessage, setCustomMessage] = useState<string | null>(null)
   const [showMessageModal, setShowMessageModal] = useState(false)
-  const [origin] = useState(() => typeof window !== 'undefined' ? window.location.origin : '')
 
   const isNew = (p: { id: string }) => p.id.startsWith('temp-')
   const realPersons = persons.filter(p => !isNew(p))
@@ -190,7 +191,7 @@ export default function GuestDetailClient({
   const displayedPersons = isValidFilter ? persons.filter(p => p.status === statusFilter) : persons
 
   const messageTemplate = customMessage ?? guestMessageTemplate ?? ''
-  const personalizedLink = `${origin}/invite/${invitation.id}`
+  const personalizedLink = `${SITE_URL}/invite/${invitation.id}`
   const filledMessage = messageTemplate
     .replace(/{nombre}/g, titularName)
     .replace(/{link}/g, personalizedLink)
@@ -520,7 +521,6 @@ export default function GuestDetailClient({
               </button>
             </div>
             <textarea
-              suppressHydrationWarning
               value={filledMessage}
               onChange={e => setCustomMessage(e.target.value)}
               rows={6}
