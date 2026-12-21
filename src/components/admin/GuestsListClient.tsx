@@ -209,28 +209,31 @@ export default function GuestsListClient({ invitations, guestMessageTemplate }: 
                         <div className="flex gap-2 whitespace-nowrap">
                           <Link
                             href={editHref}
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                            title="Editar"
+                            aria-label="Editar"
+                            className="flex items-center justify-center p-2 rounded-lg transition-all hover:opacity-80"
                             style={{ background: 'var(--cream-dark)', color: 'var(--brown-mid)' }}
                           >
-                            <Pencil size={13} />
-                            Editar
+                            <Pencil size={15} />
                           </Link>
                           <Link
                             href={`/invite/${inv.id}`}
                             target="_blank"
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                            title="Ver invitación"
+                            aria-label="Ver invitación"
+                            className="flex items-center justify-center p-2 rounded-lg transition-all hover:opacity-80"
                             style={{ background: 'var(--gold-light)', color: 'var(--brown-dark)' }}
                           >
-                            <ExternalLink size={13} />
-                            Invitación
+                            <ExternalLink size={15} />
                           </Link>
                           <button
                             onClick={() => { setMessageInv(inv); setMessageCopied(false) }}
-                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                            title="Ver mensaje"
+                            aria-label="Ver mensaje"
+                            className="flex items-center justify-center p-2 rounded-lg transition-all hover:opacity-80"
                             style={{ background: 'var(--cream-dark)', color: 'var(--brown-dark)' }}
                           >
-                            <MessageCircle size={13} />
-                            Mensaje
+                            <MessageCircle size={15} />
                           </button>
                         </div>
                       </td>
