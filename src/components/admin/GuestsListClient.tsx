@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { Pencil, ExternalLink, MessageCircle } from 'lucide-react'
 
 const SITE_URL = 'https://pmmd-esmeraldaynoe.com'
 
@@ -208,24 +209,27 @@ export default function GuestsListClient({ invitations, guestMessageTemplate }: 
                         <div className="flex gap-2 whitespace-nowrap">
                           <Link
                             href={editHref}
-                            className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
                             style={{ background: 'var(--cream-dark)', color: 'var(--brown-mid)' }}
                           >
+                            <Pencil size={13} />
                             Editar
                           </Link>
                           <Link
                             href={`/invite/${inv.id}`}
                             target="_blank"
-                            className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
                             style={{ background: 'var(--gold-light)', color: 'var(--brown-dark)' }}
                           >
-                            Invitación ↗
+                            <ExternalLink size={13} />
+                            Invitación
                           </Link>
                           <button
                             onClick={() => { setMessageInv(inv); setMessageCopied(false) }}
-                            className="text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
+                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg transition-all hover:opacity-80"
                             style={{ background: 'var(--cream-dark)', color: 'var(--brown-dark)' }}
                           >
+                            <MessageCircle size={13} />
                             Mensaje
                           </button>
                         </div>
