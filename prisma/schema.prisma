@@ -66,6 +66,7 @@ model Invitation {
   deadlineType     String            @default("PRIMARY")
   notes            String?
   guestMessage     String?
+  messageSent      Boolean           @default(false)
   autoRejectedAt   DateTime?
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt

@@ -18,6 +18,7 @@ interface Invitation {
   invitedBy: string
   status: string
   createdAt: string | Date
+  messageSent: boolean
   persons: Person[]
 }
 
@@ -31,12 +32,26 @@ const PERSON_STATUS_BY_FILTER: Record<string, string> = {
 }
 
 export default function GuestsListClient({ invitations, guestMessageTemplate }: { invitations: Invitation[]; guestMessageTemplate?: string }) {
+  const [rows, setRows] = useState(invitations)
   const [search, setSearch] = useState('')
   const [filterStatus, setFilterStatus] = useState('ALL')
   const [filterInvitedBy, setFilterInvitedBy] = useState('ALL')
   const [sortOrder, setSortOrder] = useState<'current' | 'createdAsc'>('current')
   const [messageInv, setMessageInv] = useState<Invitation | null>(null)
   const [messageCopied, setMessageCopied] = useState(false)
+
+  async function handleToggleSent(invId: string, sent: boolean) {
+    setRows(prev => prev.map(inv => inv.id === invId ? { ...inv, messageSent: sent } : inv))
+    try {
+      await fetch(`/api/guests/${invId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messageSent: sent }),
+      })
+    } catch {
+      setRows(prev => prev.map(inv => inv.id === invId ? { ...inv, messageSent: !sent } : inv))
+    }
+  }
 
   const filledMessage = messageInv
     ? (guestMessageTemplate ?? '')
@@ -56,7 +71,7 @@ export default function GuestsListClient({ invitations, guestMessageTemplate }: 
 
   const personStatus = PERSON_STATUS_BY_FILTER[filterStatus] || null
 
-  const filtered = invitations.filter(inv => {
+  const filtered = rows.filter(inv => {
     const matchSearch = !search ||
       inv.titularName.toLowerCase().includes(search.toLowerCase()) ||
       inv.persons.some(p => p.name.toLowerCase().includes(search.toLowerCase()))
@@ -75,7 +90,7 @@ export default function GuestsListClient({ invitations, guestMessageTemplate }: 
         <div>
           <h1 className="font-serif text-3xl" style={{ color: 'var(--brown-dark)' }}>Invitados</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--brown-mid)' }}>
-            {invitations.length} invitaciones registradas
+            {rows.length} invitaciones registradas
           </p>
         </div>
         <Link
@@ -140,7 +155,7 @@ export default function GuestsListClient({ invitations, guestMessageTemplate }: 
           <table className="w-full">
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border)', background: 'var(--cream)' }}>
-                {['Titular', 'Personas', personStatus === null ? 'Confirmados' : 'Coinciden', 'Invitado por', 'Estado', 'Acciones'].map(h => (
+                {['Titular', 'Personas', personStatus === null ? 'Confirmados' : 'Coinciden', 'Invitado por', 'Estado', 'Enviada', 'Acciones'].map(h => (
                   <th key={h} className="text-left text-xs font-semibold uppercase tracking-wider px-6 py-3" style={{ color: 'var(--brown-mid)' }}>
                     {h}
                   </th>
@@ -178,6 +193,16 @@ export default function GuestsListClient({ invitations, guestMessageTemplate }: 
                       </td>
                       <td className="px-6 py-4">
                         <StatusBadge status={personStatus === null ? inv.status : filterStatus} />
+                      </td>
+                      <td className="px-6 py-4">
+                        <input
+                          type="checkbox"
+                          checked={inv.messageSent}
+                          onChange={e => handleToggleSent(inv.id, e.target.checked)}
+                          title="Marcar si ya le enviamos la invitación"
+                          className="w-4 h-4 rounded cursor-pointer"
+                          style={{ accentColor: 'var(--gold-dark)' }}
+                        />
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex gap-2 whitespace-nowrap">

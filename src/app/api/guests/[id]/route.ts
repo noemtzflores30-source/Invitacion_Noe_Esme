@@ -96,6 +96,19 @@ export async function PUT(
   return NextResponse.json(updated)
 }
 
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params
+  const { messageSent } = await request.json()
+  const updated = await prisma.invitation.update({
+    where: { id },
+    data: { messageSent: !!messageSent },
+  })
+  return NextResponse.json(updated)
+}
+
 export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
